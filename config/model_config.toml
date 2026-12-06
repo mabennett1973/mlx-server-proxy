@@ -1,0 +1,29 @@
+# MODEL CONFIGURATION START
+["mlx-community/Qwen3.5-122B-A10B-mxfp4"]
+
+    # CONFIG SYSTEM FOR MODEL
+    ["mlx-community/Qwen3.5-122B-A10B-mxfp4".system_config]
+
+        # SERVER FOR MODEL (VLM OR LM)
+        model_server = "LM"
+
+        # PATH TO MODEL IN MODELS FOLDER
+        rel_path = "Qwen3.5-122B-A10B-mxfp4"
+
+        # IS MODEL TO BE USED
+        active = true
+
+        # PARAMS TO INJECT INTO EVERY COMPLETION REQUEST
+        ["mlx-community/Qwen3.5-122B-A10B-mxfp4".system_config.request_inject]
+
+    # CONFIG MODEL PARAMS (MODEL SPECIFIC)
+    ["mlx-community/Qwen3.5-122B-A10B-mxfp4".model_config]
+        temp = 0.5
+        top_p = 0.95
+        top_k = 20
+        max_tokens = 32000
+
+        # MODEL CHAT TEMPLATE ARGS (IF SERVER SUPPORTS)
+        ["mlx-community/Qwen3.5-122B-A10B-mxfp4".chat_template_args]
+            thinking = true
+

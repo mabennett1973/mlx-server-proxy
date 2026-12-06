@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 from ....config import llm_config
-import mlx_mgr
+from . import mlx_mgr
 
 def proxy_process_exists(pid):
     print(f'Checking proxy process exists for pid {pid}.')
@@ -133,7 +133,7 @@ def start_proxy_server(model_name_res):
 
     start_command = [
             sys.executable, "-u", "-m",
-            "src.proxy_server",
+            "src.mabennett1973_mlx_lm_server_proxy.functions.proxy_server",
             "--host", str(llm_config.PROXY_HOST),
             "--port", str(llm_config.PROXY_PORT),
             "--model", str(model_name_res)

@@ -1,12 +1,12 @@
 import sys
 import traceback
 
-import functions.messenger as messenger
-import functions.mlx_mgr as mlx_mgr
-import functions.proxy_mgr as proxy_mgr
-import functions.utils as utils
-import functions.pidfile_mgr as pidfile_mgr
-import stop_llm
+from .functions import messenger
+from .functions import mlx_mgr
+from .functions import proxy_mgr
+from .functions import utils
+from .functions import pidfile_mgr
+from . import stop_llm
 
 from ...config import llm_config, models_config
 

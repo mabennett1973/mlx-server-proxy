@@ -6,7 +6,7 @@ import time
 from quart import Quart, Response, jsonify, request
 
 from ....config import llm_config
-import mlx_mgr
+from . import mlx_mgr
 
 def parse_args():
     parser = argparse.ArgumentParser()
@@ -274,7 +274,7 @@ async def proxy(path):
 
         request_model = request_json.get("model")
 
-        if request_model == "mlx.server.local.active":
+        if request_model == llm_config.ACTIVE_MODEL_NAME:
             app.logger.info(f'Model name rewrite from {request_model} to {CURRENT_MODEL}.')
             request_json["model"] = CURRENT_MODEL
 
@@ -300,10 +300,10 @@ async def proxy(path):
     }
 
     timeout = httpx.Timeout(
-        connect=10.0,
-        read=None if is_streaming else 30.0,
-        write=30.0,
-        pool=10.0,
+        connect=llm_config.CONNECT_TIMEOUT,
+        read=None if is_streaming else llm_config.READY_TIMEOUT,
+        write=llm_config.CONNECT_TIMEOUT,
+        pool=llm_config.CONNECT_TIMEOUT,
     )
 
     client = httpx.AsyncClient(timeout=timeout)

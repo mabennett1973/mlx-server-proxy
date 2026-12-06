@@ -74,7 +74,6 @@ MODELS = {
         "top_p": 0.95,
         "top_k": 20,
         "max_tokens": 16000,
-        "context": 64000,
         'chat_template_args': {"thinking": True}
     },
     # Medium general

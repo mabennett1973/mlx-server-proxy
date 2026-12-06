@@ -1,7 +1,7 @@
 import json
 import os
 
-from ....config import llm_config
+from ..config import llm_config
 
 def get_pidfile_name(pid_type):
     if pid_type == 'proxy':

@@ -1,11 +1,10 @@
 import time
 
-import functions.messenger as messenger
-import functions.mlx_mgr as mlx_mgr
-import functions.proxy_mgr as proxy_mgr
-import functions.pidfile_mgr as pidfile_mgr
-
-from ...config import llm_config
+from .functions import messenger
+from .functions import mlx_mgr
+from .functions import proxy_mgr
+from .functions import pidfile_mgr
+from .config import llm_config
 
 def shutdown_proxy_server():
     messenger.print_section('Proxy server shutdown')

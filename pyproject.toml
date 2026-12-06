@@ -3,14 +3,14 @@ requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mabennett1973-mlx-lm-server-proxy"
+name = "mab73-mlx-server-proxy"
 version = "0.1.0"
 description = "TODO: Add project description"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "MIT"
 authors = [
-    { name = "Your Name", email = "your.email@example.com" }
+    { name = "Mark Bennett", email = "mark@bennettuk.com" }
 ]
 keywords = []
 classifiers = [
@@ -25,11 +25,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "build",
-    "pytest",
-    "pytest-cov",
-    "ruff",
-    "mypy",
+
 ]
 
 [project.urls]
@@ -42,17 +38,4 @@ package-dir = { "" = "src" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["mabennett1973_mlx_lm_server_proxy*"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-python_files = ["test_*.py"]
-python_functions = ["test_*"]
-
-[tool.ruff]
-line-length = 88
-target-version = "py310"
-
-[tool.ruff.lint]
-select = ["E", "F", "I", "UP"]
-
+include = ["mab73_mlx_server_proxy*"]

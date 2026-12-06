@@ -2,7 +2,6 @@ import sys
 import os
 import subprocess
 import signal
-import psutil
 import urllib.error
 import urllib.request
 import time
