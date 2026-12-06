@@ -8,7 +8,7 @@ from .functions import utils
 from .functions import pidfile_mgr
 from . import stop_llm
 
-from ...config import llm_config, models_config
+from .config import llm_config, models_config
 
 def model_selector():
     filtered_models = {key: value for key, value in models_config.MODELS.items() if value.get('active', False) is True}

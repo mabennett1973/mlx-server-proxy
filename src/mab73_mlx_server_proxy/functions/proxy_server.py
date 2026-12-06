@@ -5,7 +5,7 @@ import time
 
 from quart import Quart, Response, jsonify, request
 
-from ....config import llm_config
+from ..config import llm_config
 from . import mlx_mgr
 
 def parse_args():

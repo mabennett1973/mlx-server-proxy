@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from ....config import llm_config, models_config
+from ..config import llm_config, models_config
 
 def calc_local_model_name(model_name):
     try:

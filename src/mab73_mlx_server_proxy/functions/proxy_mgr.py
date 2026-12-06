@@ -9,7 +9,7 @@ import json
 
 from pathlib import Path
 
-from ....config import llm_config
+from ..config import llm_config
 from . import mlx_mgr
 
 def proxy_process_exists(pid):
