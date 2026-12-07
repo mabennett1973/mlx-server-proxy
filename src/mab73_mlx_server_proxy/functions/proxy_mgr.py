@@ -9,8 +9,9 @@ import json
 
 from pathlib import Path
 
-from ..config import llm_config
 from . import mlx_mgr
+from ..classes.common_app_data import CommonAppData
+from .utils import generate_process_env
 
 def proxy_process_exists(pid):
     print(f'Checking proxy process exists for pid {pid}.')
@@ -26,7 +27,7 @@ def proxy_process_exists(pid):
 
 
 def get_pid_on_proxy_port():
-    port = llm_config.PROXY_PORT
+    port = CommonAppData.proxy_server_config['proxy_port']
     print(f"Getting PID for process on proxy port {port}.")
 
     try:
@@ -45,7 +46,10 @@ def get_pid_on_proxy_port():
         return None
 
 
-def proxy_server_listening(port=llm_config.PROXY_PORT):
+def proxy_server_listening(port=None):
+    if port is None:
+        port = CommonAppData.proxy_server_config['proxy_port']
+
     proxy_url = f"http://127.0.0.1:{port}/health"
 
     print(f'Checking proxy server listening at {proxy_url}.')
@@ -89,10 +93,9 @@ def proxy_server_listening(port=llm_config.PROXY_PORT):
 def wait_for_proxy_server():
     start_time = time.monotonic()
     attempt = 0
-    port = llm_config.PROXY_PORT
+    port = CommonAppData.proxy_server_config['proxy_port']
 
-    while time.monotonic() - start_time < llm_config.READY_TIMEOUT:
-
+    while time.monotonic() - start_time < CommonAppData.general_config['ready_timeout']:
         attempt += 1
 
         try:
@@ -106,54 +109,60 @@ def wait_for_proxy_server():
 
             print(f'︕ Waiting for proxy server on port {port} after {attempt} attempts.')
 
-
         except Exception:
             print(f'︕ Waiting for proxy server on port {port} after {attempt} attempts.')
 
-        time.sleep(llm_config.RETRY_INTERVAL)
+        time.sleep(CommonAppData.general_config['retry_interval'])
 
     raise Exception (f'Proxy server did not achieve ready after {attempt} attempt(s)')
 
 
-def proxy_inference_health_check(model_name_res, port=llm_config.PROXY_PORT):
-    return mlx_mgr.mlx_inference_health_check(model_name_res, port)
+def proxy_inference_health_check(port=None):
+    if port is None:
+        port = CommonAppData.proxy_server_config['proxy_port']
+
+    return mlx_mgr.mlx_inference_health_check(port)
 
 
-def start_proxy_server(model_name_res):
-    print(f'Starting proxy server for model {model_name_res}.')
+def start_proxy_server():
+    print(f'Starting proxy server for model {CommonAppData.model_name_res}.')
 
-    working_dir = Path(llm_config.WORKING_DIR).expanduser().resolve()
+    CommonAppData.general_config['working_dir']
+    working_dir = Path(CommonAppData.general_config['working_dir']).expanduser().resolve()
 
     try:
-        os.makedirs(str(working_dir), exist_ok=True)
+        working_dir.mkdir(parents=True, exist_ok=True)
     except Exception as err:
-        raise Exception(f'Failed to create working directory: {llm_config.WORKING_DIR}.')
+        raise Exception(f'Failed to create working directory: {working_dir}.')
     
-    log_file = working_dir / llm_config.PROXY_LOG_FILE
+    log_file = working_dir / CommonAppData.proxy_server_config['proxy_log_file']
 
     start_command = [
-            sys.executable, "-u", "-m",
-            "src.mabennett1973_mlx_lm_server_proxy.functions.proxy_server",
-            "--host", str(llm_config.PROXY_HOST),
-            "--port", str(llm_config.PROXY_PORT),
-            "--model", str(model_name_res)
-        ]
+        sys.executable, "-u", "-m",
+        "mab73_mlx_server_proxy.functions.proxy_server",
+        "--common_app_data", CommonAppData.to_json()
+        # "--host", str(CommonAppData.proxy_server_config['proxy_host']),
+        # "--port", str(CommonAppData.proxy_server_config['proxy_port']),
+        # "--model", str(CommonAppData.model_name_res)
+    ]
 
     try:
         log_file_ref = open(log_file, "w")
     except Exception as err:
         raise Exception(f'Failed to open proxy log file: {log_file}.') from err
 
-    process = subprocess.Popen(
-        start_command,
-        cwd=Path.cwd(),
-        stdin=subprocess.DEVNULL,
-        stdout=log_file_ref,
-        stderr=subprocess.STDOUT,
-        start_new_session=True,
-    )
-
-    log_file_ref.close()
+    try:
+        process = subprocess.Popen(
+            start_command,
+            cwd=Path.cwd(),
+            env=generate_process_env(),
+            stdin=subprocess.DEVNULL,
+            stdout=log_file_ref,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+    finally:
+        log_file_ref.close()
     
     return process.pid
 

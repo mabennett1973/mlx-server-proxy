@@ -1,13 +1,9 @@
-from ..classes.common_app_data import CommonAppData
-
-from pathlib import Path
-
-from os import getenv
-
 import tomllib
 
-from pprint import pprint
+from pathlib import Path
+from os import getenv
 
+from ..classes.common_app_data import CommonAppData
 
 GEN_CONFIG_REQ = [
     {'param_name': 'working_dir', 'param_type': str, 'default': '~/mlx-lm-server-proxy/run'},
@@ -36,6 +32,19 @@ MLX_SERV_CONFIG_REQ = [
     {'param_name': 'mlx_log_level', 'param_type': str, 'default': 'WARN'},
 ]
 
+LM_SERVER_ARGS = [
+    'model', 'adapter_path', 'host', 'port', 'allowed_origins', 'draft_model',
+    'num_draft_tokens', 'trust_remote_code', 'log_level', 'chat_template',
+    'use_default_chat_template', 'temp', 'top_p', 'top_k', 'min_p', 'max_tokens',
+    'chat_template_args', 'decode_concurrency', 'prompt_concurrency', 'prefill_step_size',
+    'prompt_cache_size', 'prompt_cache', 'kv_bits', 'kv_group_size', 'quantized_kv_start', 'pipeline'
+]
+
+VLM_SERVER_ARGS = [
+
+]
+
+
 def get_config_data() -> dict:
     this_file_dir = Path(__file__).parent
     default_model_conf_path = this_file_dir.parent.parent.parent / 'config/model_config.toml'
@@ -57,18 +66,19 @@ def get_config_data() -> dict:
         with resolved_model_conf_path.open("rb") as f:
             model_configs = tomllib.load(f)
     except Exception as err:
-        raise Exception(f'Error processing model configuration file {resolved_model_conf_path}') from err
+        raise Exception(f'Error processing model configuration file {resolved_model_conf_path}: str{err}') from err
 
     try:
         with resolved_app_conf_path.open("rb") as f:
             app_conf = tomllib.load(f)
     except Exception as err:
-        raise Exception(f'Error processing app configuration file {resolved_app_conf_path}') from err
+        raise Exception(f'Error processing app configuration file {resolved_app_conf_path}: str{err}') from err
 
     return {
         'app_conf': app_conf,
         'model_configs': model_configs
     }
+
 
 def populate_app_config(app_conf_data: dict):
     for params in GEN_CONFIG_REQ:
@@ -98,6 +108,13 @@ def populate_app_config(app_conf_data: dict):
             )
         )
 
+    if 'lm_server_args' not in CommonAppData.mlx_server_config or not isinstance( CommonAppData.mlx_server_config.get('lm_server_args'), list):
+        CommonAppData.mlx_server_config['lm_server_args'] = LM_SERVER_ARGS
+
+    if 'vlm_server_args' not in CommonAppData.mlx_server_config or not isinstance( CommonAppData.mlx_server_config.get('vlm_server_args'), list):
+            CommonAppData.mlx_server_config['vlm_server_args'] = VLM_SERVER_ARGS
+
+
 def populate_models_config(models_conf_data: dict):
     if not models_conf_data:
         raise Exception('No models are configured in models configuration file.')
@@ -122,8 +139,7 @@ def populate_models_config(models_conf_data: dict):
     CommonAppData.avail_models_conf = models_conf_data
 
         
-
-def run_congigurator():
+def run_configurator():
     config_data = get_config_data()
     populate_app_config(config_data['app_conf'])
     populate_models_config(config_data['model_configs'])

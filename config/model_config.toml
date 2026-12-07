@@ -13,6 +13,11 @@
         # IS MODEL TO BE USED
         active = true
 
+        # KEYS THAT GIVE ACCESS TO THIS MODEL (OPTIONAL)
+        access_keys = [
+
+        ]
+
         # PARAMS TO INJECT INTO EVERY COMPLETION REQUEST
         ["mlx-community/Qwen3.5-122B-A10B-mxfp4".system_config.request_inject]
 
@@ -24,6 +29,125 @@
         max_tokens = 32000
 
         # MODEL CHAT TEMPLATE ARGS (IF SERVER SUPPORTS)
-        ["mlx-community/Qwen3.5-122B-A10B-mxfp4".chat_template_args]
+        ["mlx-community/Qwen3.5-122B-A10B-mxfp4".model_config.chat_template_args]
             thinking = true
+
+# -----------------------------------
+
+# MODEL CONFIGURATION START
+["mlx-community/Qwen3-Coder-Next-6Bit"]
+
+    # CONFIG SYSTEM FOR MODEL
+    ["mlx-community/Qwen3-Coder-Next-6Bit".system_config]
+
+        # SERVER FOR MODEL (VLM OR LM)
+        model_server = "LM"
+
+        # PATH TO MODEL IN MODELS FOLDER
+        rel_path = "mlx-community/Qwen3-Coder-Next-6Bit"
+
+        # IS MODEL TO BE USED
+        active = true
+
+        # KEYS THAT GIVE ACCESS TO THIS MODEL (OPTIONAL)
+        access_keys = [
+
+        ]
+
+        # PARAMS TO INJECT INTO EVERY COMPLETION REQUEST
+        ["mlx-community/Qwen3-Coder-Next-6Bit".system_config.request_inject]
+
+    # CONFIG MODEL PARAMS (MODEL SPECIFIC)
+    ["mlx-community/Qwen3-Coder-Next-6Bit".model_config]
+
+        temp = 0.2
+        top_p = 0.95
+        top_k = 20
+        max_tokens = 32000
+
+        # MODEL CHAT TEMPLATE ARGS (IF SERVER SUPPORTS)
+        ["mlx-community/Qwen3-Coder-Next-6Bit".model_config.chat_template_args]
+            thinking = true
+
+# -----------------------------------
+
+# MODEL CONFIGURATION START
+["mlx-community/Qwen3.8-27B-8bit"]
+
+    # CONFIG SYSTEM FOR MODEL
+    ["mlx-community/Qwen3.8-27B-8bit".system_config]
+
+        # SERVER FOR MODEL (VLM OR LM)
+        model_server = "VLM"
+
+        # PATH TO MODEL IN MODELS FOLDER
+        rel_path = "mlx-community/Qwen3.8-27B-8bit"
+
+        # IS MODEL TO BE USED
+        active = true
+
+        # KEYS THAT GIVE ACCESS TO THIS MODEL (OPTIONAL)
+        access_keys = [
+
+        ]
+
+        # PARAMS TO INJECT INTO EVERY COMPLETION REQUEST
+        ["mlx-community/Qwen3.8-27B-8bit".system_config.request_inject]
+
+    # CONFIG MODEL PARAMS (MODEL SPECIFIC)
+    ["mlx-community/Qwen3.8-27B-8bit".model_config]
+
+        temp = 0.3
+        top_p = 0.95
+        top_k = 20
+        max_tokens = 32000
+
+        # MODEL CHAT TEMPLATE ARGS (IF SERVER SUPPORTS)
+        ["mlx-community/Qwen3.8-27B-8bit".model_config.chat_template_args]
+            thinking = true
+            reasoning_effort = "medium"
+            preserve_thinking = false
+
+# -----------------------------------
+
+# MODEL CONFIGURATION START
+["mlx-community/Qwen4-35B-A3B-8bit"]
+
+    # CONFIG SYSTEM FOR MODEL
+    ["mlx-community/Qwen4-35B-A3B-8bit".system_config]
+
+        # SERVER FOR MODEL (VLM OR LM)
+        model_server = "VLM"
+
+        # PATH TO MODEL IN MODELS FOLDER
+        rel_path = "mlx-community/Qwen4-35B-A3B-8bit"
+
+        # IS MODEL TO BE USED
+        active = false
+
+        # KEYS THAT GIVE ACCESS TO THIS MODEL (OPTIONAL)
+        access_keys = [
+
+        ]
+
+        # PARAMS TO INJECT INTO EVERY COMPLETION REQUEST
+        ["mlx-community/Qwen4-35B-A3B-8bit".system_config.request_inject]
+            chat_template_args = {thinking = true, reasoning_effort = "medium", preserve_thinking = false}
+
+    # CONFIG MODEL PARAMS (MODEL SPECIFIC)
+    ["mlx-community/Qwen4-35B-A3B-8bit".model_config]
+        temp = 0.3
+        top_p = 0.95
+        top_k = 20
+        max_tokens = 32000
+
+        # MODEL CHAT TEMPLATE ARGS (IF SERVER SUPPORTS)
+        ["mlx-community/Qwen4-35B-A3B-8bit".model_config.chat_template_args]
+            thinking = true
+            reasoning_effort = "medium"
+            preserve_thinking = false
+
+# -----------------------------------
+
+
 

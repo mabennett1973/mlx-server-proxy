@@ -9,26 +9,31 @@ import json
 
 from pathlib import Path
 
-from ....config import llm_config
-from ....config import models_config
+from ..classes.common_app_data import CommonAppData
 
-def get_model_settings(model_name):
-    print(f'Retrieving model settings for {model_name}.')
+def get_model_settings():
+    if not CommonAppData.active_model_key:
+        raise Exception('Model not selected')
+
+    print(f'Retrieving model settings for {CommonAppData.active_model_key}.')
 
     try:
-        model_params = models_config.MODELS[model_name]
+        model_params = CommonAppData.avail_models_conf[CommonAppData.active_model_key]
 
-        return {
-            **model_params,
-            'host': llm_config.MLX_HOST,
-            'port': str(llm_config.MLX_PORT),
-            'log_level': getattr(llm_config, 'MLX_LOG_LEVEL', 'ERROR')
-        }
+        model_params['model_config']['host'] = CommonAppData.mlx_server_config['mlx_host']
+        model_params['model_config']['port'] = CommonAppData.mlx_server_config['mlx_port']
+        model_params['model_config']['log_level'] = CommonAppData.mlx_server_config['mlx_log_level']
+
+        return model_params
+    
     except Exception as err:
         raise Exception('Model configuration error') from err
 
 
-def mlx_server_listening(port=llm_config.MLX_PORT, return_models=False):
+def mlx_server_listening(port=None, return_models=False):
+    if port is None:
+        port = CommonAppData.mlx_server_config['mlx_port']
+
     models_url = f"http://127.0.0.1:{port}/v1/models"
     
     print(f'Checking mlx server listening at {models_url}.')
@@ -71,10 +76,9 @@ def mlx_server_listening(port=llm_config.MLX_PORT, return_models=False):
 def wait_for_mlx_server():
     start_time = time.monotonic()
     attempt = 0
-    port = llm_config.MLX_PORT
-
-    while time.monotonic() - start_time < llm_config.READY_TIMEOUT:
-
+    port = CommonAppData.mlx_server_config['mlx_port']
+    
+    while time.monotonic() - start_time < CommonAppData.general_config['ready_timeout']:
         attempt += 1
 
         try:
@@ -92,13 +96,16 @@ def wait_for_mlx_server():
         except Exception:
             print(f'︕ Waiting for mlx server on port {port} after {attempt} attempts.')
 
-        time.sleep(llm_config.RETRY_INTERVAL)
+        time.sleep(CommonAppData.general_config['retry_interval'])
 
     raise Exception (f'MLX server did not achieve ready after {attempt} attempt(s)')
 
 
-def mlx_inference_health_check(model, port=llm_config.MLX_PORT):
+def mlx_inference_health_check(port=None):
+    if port is None:
+        port=CommonAppData.mlx_server_config['mlx_port']
 
+    model = CommonAppData.active_model_key
     chat_url = f"http://127.0.0.1:{port}/v1/chat/completions"
 
     print(f'Running inference healthcheck for model {model} at {chat_url}.')
@@ -117,7 +124,7 @@ def mlx_inference_health_check(model, port=llm_config.MLX_PORT):
             "enable_thinking": False
         },
         "stream": False,
-        "max_tokens": llm_config.HEALTH_CHECK_MAX_TOKENS,
+        "max_tokens": CommonAppData.general_config['health_check_max_tokens']
     }
 
     request = urllib.request.Request(
@@ -132,7 +139,7 @@ def mlx_inference_health_check(model, port=llm_config.MLX_PORT):
     try:
         with urllib.request.urlopen(
             request,
-            timeout=llm_config.HEALTH_CHECK_TIMEOUT,
+            timeout=CommonAppData.general_config['health_check_timeout'],
         ) as response:
 
             status = response.status
@@ -220,7 +227,7 @@ def mlx_inference_health_check(model, port=llm_config.MLX_PORT):
 
 
 def get_pid_on_mlx_port():
-    port = llm_config.MLX_PORT
+    port = CommonAppData.mlx_server_config['mlx_port']
     print(f"Getting PID for process on MLX port {port}.")
 
     try:
@@ -239,29 +246,46 @@ def get_pid_on_mlx_port():
         return None
 
 
-def start_mlx_server(model_name, model_name_res):
+def start_mlx_server():
+    model_name = CommonAppData.active_model_key
+    model_name_res = CommonAppData.model_name_res
+
+    if not model_name or not model_name_res:
+        raise Exception(f'Active model not set or resolved.')
+
     print(f'Starting mlx server for model {model_name_res}.')
-    mlx_config = get_model_settings(model_name)
+    mlx_config = get_model_settings()
 
-    working_dir = Path(llm_config.WORKING_DIR).expanduser().resolve()
-
+    working_dir = Path(CommonAppData.general_config['working_dir']).expanduser().resolve()
+    
     try:
-        os.makedirs(str(working_dir), exist_ok=True)
+        working_dir.mkdir(parents=True, exist_ok=True)
     except Exception as err:
         raise Exception(f'Failed to create working directory: {working_dir}.')
 
-    log_file = working_dir / llm_config.MLX_LOG_FILE
-
+    log_file = working_dir / CommonAppData.mlx_server_config['mlx_log_file']
+    
     model_arg_list = []
     model_arg_list.append('--model')
-    model_arg_list.append(str(model_name_res))
+    model_arg_list.append(str(CommonAppData.model_name_res))
 
-    for setting_key, setting_value in mlx_config.items():        
-        if setting_value is None or setting_key in ['model', 'active', 'rel_path']:
+    model_server = mlx_config['system_config'].get('model_server')
+
+    if model_server == 'VLM':
+        model_recognised_keys = CommonAppData.mlx_server_config['vlm_server_args']
+    elif model_server == 'LM':
+         model_recognised_keys = CommonAppData.mlx_server_config['lm_server_args']
+    else:
+        raise Exception(f'Unrecognised model server type in configuration')
+
+    for setting_key, setting_value in mlx_config.get('model_config', {}).items():
+        if setting_value is None or setting_key in ['model']:
             continue
-        if setting_key not in models_config.MLX_ARGUMENTS:
-            raise Exception(f'Unrecognised key for MLX server in model config: {setting_key}')
-        elif isinstance(setting_value, (int, str, float, bool)):
+
+        if setting_key not in model_recognised_keys:
+            raise Exception(f'Unrecognised key of {setting_key} for {model_server} server config.')
+
+        if isinstance(setting_value, (int, str, float, bool)):
             rslv_value = str(setting_value)
         else:
             try:
@@ -270,12 +294,14 @@ def start_mlx_server(model_name, model_name_res):
                 raise Exception(f'Failed to json parse non primitive setting: {setting_key}')
 
         rslv_key = f'--{setting_key.replace('_', '-')}'
-
+        
         model_arg_list.append(rslv_key)
         model_arg_list.append(rslv_value)
 
+    server_variant = 'mlx_vlm' if model_server == 'VLM' else 'mlx_lm'
+
     start_command = [
-        sys.executable, "-u", "-m", "mlx_lm", "server",
+        sys.executable, "-u", "-m", server_variant, "server",
         *model_arg_list
     ]
 
@@ -284,15 +310,16 @@ def start_mlx_server(model_name, model_name_res):
     except Exception as err:
         raise Exception(f'Failed to open mlx log file: {log_file_ref}.') from err
 
-    process = subprocess.Popen(
-        start_command,
-        stdin=subprocess.DEVNULL,
-        stdout=log_file_ref,
-        stderr=subprocess.STDOUT,
-        start_new_session=True,
-    )
-
-    log_file_ref.close()
+    try:
+        process = subprocess.Popen(
+            start_command,
+            stdin=subprocess.DEVNULL,
+            stdout=log_file_ref,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+    finally:
+        log_file_ref.close()
 
     return process.pid
 

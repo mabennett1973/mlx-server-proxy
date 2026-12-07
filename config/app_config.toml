@@ -1,10 +1,24 @@
 [general_config]
-
-
+    working_dir = "~/mlx-lm-server-proxy/run"
+    ready_timeout = 30
+    connect_timeout = 10
+    retry_interval = 2
+    health_check_timeout = 120
+    health_check_max_tokens = 256
+    models_path = "~/llm-models"
+    active_model_name = "mlx.server.local.active"
 
 [mlx_server_config]
-
+    mlx_host = "127.0.0.1"
+    mlx_port = 9130
+    mlx_pid_file = "mlx_srvr.pid"
+    mlx_log_file = "mlx_logfile.log"
+    mlx_log_level = "WARN"
 
 
 [proxy_server_config]
-proxy_port = 4544
+    proxy_host = "0.0.0.0"
+    proxy_port = 9121
+    proxy_pid_file = "proxy_srvr.pid"
+    proxy_log_file = "proxy_logfile.log"
+    proxy_log_level = "WARN"

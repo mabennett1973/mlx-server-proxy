@@ -5,14 +5,13 @@ import time
 
 from quart import Quart, Response, jsonify, request
 
-from ..config import llm_config
-from . import mlx_mgr
+from mab73_mlx_server_proxy.classes.common_app_data import CommonAppData
+from mab73_mlx_server_proxy.functions.mlx_mgr import mlx_server_listening
+
 
 def parse_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--host", default="0.0.0.0")
-    parser.add_argument("--port", type=int, default=9121)
-    parser.add_argument("--model", default=None)
+    parser.add_argument("--common_app_data", default=None)
     return parser.parse_args()
 
 
@@ -29,9 +28,10 @@ HOP_BY_HOP_HEADERS = {
     "proxy-connection",
 }
 
+
 app = Quart(__name__)
 app.url_map.strict_slashes = False
-app.logger.setLevel(llm_config.PROXY_LOG_LEVEL.upper())
+app.logger.setLevel(CommonAppData.proxy_server_config['proxy_log_level'].upper())
 
 
 def error_response(
@@ -77,7 +77,7 @@ def filter_headers(headers, decoded_body=False):
 @app.route("/health", methods=["GET"])
 async def health_status():
     try:
-        connected = mlx_mgr.mlx_server_listening()
+        connected = mlx_server_listening()
     except Exception:
         app.logger.exception("MLX health check failed.")
         connected = False
@@ -93,16 +93,15 @@ async def health_status():
 
 @app.route("/v1/models", methods=["GET"])
 async def get_models():
-    target_url = (
-        f"http://127.0.0.1:{llm_config.MLX_PORT}/v1/models"
-    )
+    target_url = f"{CommonAppData.mlx_server_config['mlx_host']}:{CommonAppData.mlx_server_config['mlx_port']}/v1/models"
 
     try:
+        CommonAppData.general_config['connect_timeout']
         timeout = httpx.Timeout(
-            connect=llm_config.CONNECT_TIMEOUT,
-            read=llm_config.READY_TIMEOUT,
-            write=llm_config.CONNECT_TIMEOUT,
-            pool=llm_config.CONNECT_TIMEOUT,
+            connect=CommonAppData.general_config['connect_timeout'],
+            read=CommonAppData.general_config['ready_timeout'],
+            write=CommonAppData.general_config['connect_timeout'],
+            pool=CommonAppData.general_config['connect_timeout'],
         )
 
         async with httpx.AsyncClient(timeout=timeout) as client:
@@ -209,13 +208,13 @@ async def get_models():
 
     # Preserve the first model's metadata and replace its ID.
     active_model = dict(models[0])
-    request_mdoel_name = active_model["id"]
-    active_model["id"] = llm_config.ACTIVE_MODEL_NAME
+    request_model_name = active_model["id"]
+    active_model["id"] = CommonAppData.general_config['active_model_name'] 
     active_model["object"] = "model"
 
     payload["data"] = [active_model]
 
-    app.logger.info(f"Rewriting first model name from {request_mdoel_name} to {llm_config.ACTIVE_MODEL_NAME} in models request.")
+    app.logger.info(f"Rewriting first model name from {request_model_name} to {CommonAppData.general_config['active_model_name']} in models request.")
 
     return jsonify(payload), 200
 
@@ -231,9 +230,7 @@ async def proxy(path):
             "model",
         )
 
-    target_url = (
-        f"http://127.0.0.1:{llm_config.MLX_PORT}/{path}"
-    )
+    target_url = f"{CommonAppData.mlx_server_config['mlx_host']}:{CommonAppData.mlx_server_config['mlx_port']}/{path}"
 
     # Read the request body once. Keep its original bytes for forwarding.
     raw_data = await request.get_data()
@@ -274,7 +271,7 @@ async def proxy(path):
 
         request_model = request_json.get("model")
 
-        if request_model == llm_config.ACTIVE_MODEL_NAME:
+        if request_model == CommonAppData.general_config['active_model_name']:
             app.logger.info(f'Model name rewrite from {request_model} to {CURRENT_MODEL}.')
             request_json["model"] = CURRENT_MODEL
 
@@ -300,10 +297,10 @@ async def proxy(path):
     }
 
     timeout = httpx.Timeout(
-        connect=llm_config.CONNECT_TIMEOUT,
-        read=None if is_streaming else llm_config.READY_TIMEOUT,
-        write=llm_config.CONNECT_TIMEOUT,
-        pool=llm_config.CONNECT_TIMEOUT,
+        connect=CommonAppData.general_config['connect_timeout'],
+        read=None if is_streaming else CommonAppData.general_config['ready_timeout'],
+        write=CommonAppData.general_config['connect_timeout'],
+        pool=CommonAppData.general_config['connect_timeout'],
     )
 
     client = httpx.AsyncClient(timeout=timeout)
@@ -422,27 +419,27 @@ async def proxy(path):
 
 
 if __name__ == "__main__":
-    print(
-        "Proxy server with Quart is starting...",
-        flush=True,
-    )
+    print("Proxy server with Quart is starting...", flush=True)
 
     args = parse_args()
 
-    if not args.model:
-        raise SystemExit(
-            "Error: --model must be specified."
-        )
+    if not args.common_app_data:
+        raise SystemExit("Error: --common_app_data must be specified.")
 
-    CURRENT_MODEL = args.model
+    try:
+        CommonAppData.from_json(args.common_app_data)
+    except Exception as err:
+        raise SystemExit(f"Error: {err}")
 
-    host = args.host.strip()
-    port = int(args.port)
+    CURRENT_MODEL = CommonAppData.active_model_key
+
+    host = CommonAppData.proxy_server_config['proxy_host']
+    port = int(CommonAppData.proxy_server_config['proxy_port'])
 
     print(
         f"Starting Quart proxy server with model "
         f"{CURRENT_MODEL} on port {port} "
-        f"for host {host}.",
+        f"with host {host}.",
         flush=True,
     )
 

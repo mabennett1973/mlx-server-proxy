@@ -129,7 +129,7 @@ which model it is serving. Each PID file is a small JSON object
 `{"pid": <int>, "model": <str|null>}`. Functions:
 - `get_pidfile(pid_type)` — read and parse the file; returns
   `{"pid": None, "model": None}` if the directory or file is absent.
-- `write_pidfile(pid_type, pid_id, model_name_res=None)` — create the working
+- `write_pidfile(pid_type, pid_id)` — create the working
   directory if needed and write the JSON state.
 - `clear_pidfile(pid_type)` — remove the file if present.
 - `get_pidfile_name(pid_type)` — map `'proxy'`/`'llm'` to the configured file
@@ -158,10 +158,10 @@ The mirror of `mlx_mgr` for the proxy process:
 - `get_pid_on_proxy_port()` — `lsof` lookup on the proxy port.
 - `proxy_server_listening(port)` — probe `http://127.0.0.1:<port>/health`.
 - `wait_for_proxy_server()` — poll until ready or `READY_TIMEOUT`.
-- `proxy_inference_health_check(model_name_res, port)` — delegates to
+- `proxy_inference_health_check(port)` — delegates to
   `mlx_mgr.mlx_inference_health_check` against the proxy port, proving the whole
   path (proxy → MLX) works.
-- `start_proxy_server(model_name_res)` — launch the proxy module with
+- `start_proxy_server()` — launch the proxy module with
   `--host/--port/--model`, logging to the proxy log file. Returns the child PID.
 - `stop_proxy_server(pid)` — send `SIGTERM`.
 

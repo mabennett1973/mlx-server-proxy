@@ -8,10 +8,12 @@ from .functions import utils
 from .functions import pidfile_mgr
 from . import stop_llm
 
-from .config import llm_config, models_config
+from .classes.common_app_data import CommonAppData
+from .functions import param_configurator
+
 
 def model_selector():
-    filtered_models = {key: value for key, value in models_config.MODELS.items() if value.get('active', False) is True}
+    filtered_models = {key: value for key, value in CommonAppData.avail_models_conf.items() if value.get('system_config', {}).get('active', False) is True}
 
     model_keys = list(filtered_models.keys())
 
@@ -45,11 +47,12 @@ def model_selector():
             continue
 
         selected = model_keys[choice - 1]
-        messenger.print_status_ok(f"Selected model: {selected}")
-        return selected
+        CommonAppData.active_model_key = selected
+        messenger.print_status_ok(f"Selected model: {CommonAppData.active_model_key}")
+        return
 
-
-def is_mlx_available(model_name_res):
+        
+def is_mlx_available():
     try:
         messenger.print_message('Checking MLX Status')
         if not mlx_mgr.mlx_server_listening():
@@ -57,19 +60,17 @@ def is_mlx_available(model_name_res):
             messenger.print_status_ok('Ready to start MLX server')
             return 'START'
 
-    
         pid_data = pidfile_mgr.get_pidfile('llm')
-
         port_usr_pid = mlx_mgr.get_pid_on_mlx_port()
 
         if not pid_data['pid']:
-            messenger.print_failure(f'Port {llm_config.MLX_PORT} is not free for MLX, taken by pid {port_usr_pid}.')
+            messenger.print_failure(f'Port {CommonAppData.mlx_server_config['mlx_port']} is not free for MLX, taken by pid {port_usr_pid}.')
 
         if pid_data['pid'] != port_usr_pid:
             messenger.print_failure(f'MLX server pid misalignment, occupied by: {port_usr_pid} / registered by: {pid_data['pid']}.')
 
-        if pid_data['model'] == model_name_res:
-            messenger.print_status_ok(f'MLX already running for model {model_name_res}.')
+        if pid_data['model'] == CommonAppData.model_name_res:
+            messenger.print_status_ok(f'MLX already running for model {CommonAppData.model_name_res}.')
             return 'RUNNING'
 
         messenger.print_failure(f'MLX server running with different model {pid_data['model']}.')
@@ -78,7 +79,7 @@ def is_mlx_available(model_name_res):
         messenger.print_failure(f'MLX server availability check error: {err}')
 
 
-def is_proxy_available(model_name_res):
+def is_proxy_available():
     try:
         messenger.print_message('Checking Proxy Status')
         if not proxy_mgr.proxy_server_listening():
@@ -90,13 +91,13 @@ def is_proxy_available(model_name_res):
         port_usr_pid = proxy_mgr.get_pid_on_proxy_port()
 
         if not pid_data['pid']:
-            messenger.print_failure(f'Port {llm_config.PROXY_PORT} is not free for Proxy, taken by pid {port_usr_pid}.')
+            messenger.print_failure(f'Port {CommonAppData.proxy_server_config['proxy_port']} is not free for Proxy, taken by pid {port_usr_pid}.')
 
         if pid_data['pid'] != port_usr_pid:
             messenger.print_failure(f'Proxy server pid misalignment, occupied by: {port_usr_pid} / registered by: {pid_data['pid']}.')
 
-        if pid_data['model'] == model_name_res:
-            messenger.print_status_ok(f'Proxy already running for model {model_name_res}.')
+        if pid_data['model'] == CommonAppData.model_name_res:
+            messenger.print_status_ok(f'Proxy already running for model {CommonAppData.model_name_res}.')
             return 'RUNNING'
 
         messenger.print_failure(f'Proxy server running with different model {pid_data['model']}.')
@@ -105,52 +106,61 @@ def is_proxy_available(model_name_res):
 
 
 def main():
+
+    messenger.print_heading('Load Configuration')
+
+    try:
+        param_configurator.run_configurator()
+    except Exception as err:
+        messenger.print_failure(f'Config load error: {err}')
+
     messenger.print_heading('Model Selection')
     
     try:
-        selected_model = model_selector()
+        model_selector()
     except Exception as err:
         messenger.print_failure(f'Model selection error: {err}')
 
     try:
-        model_name_res = utils.calc_local_model_name(selected_model)
+        utils.calc_local_model_name()
     except Exception as err:
         messenger.print_failure(f'Model resolution error: {err}')
 
     messenger.print_heading('Checking Servers Status')
 
-    mlx_start_rdy = is_mlx_available(model_name_res)
-    proxy_start_rdy = is_proxy_available(model_name_res)
-
+    mlx_start_rdy = is_mlx_available()
+    proxy_start_rdy = is_proxy_available()
+    
     try:
         if mlx_start_rdy == 'START':
             messenger.print_heading('Starting MLX Server')
-            mlx_pid = mlx_mgr.start_mlx_server(selected_model, model_name_res)
+            mlx_pid = mlx_mgr.start_mlx_server()
             messenger.print_message(f"Mlx server pid: {mlx_pid}.")
-            pidfile_mgr.write_pidfile('llm', mlx_pid, model_name_res)
+            pidfile_mgr.write_pidfile('llm', mlx_pid)
 
         mlx_mgr.wait_for_mlx_server()
-        mlx_mgr.mlx_inference_health_check(model_name_res)
+        mlx_mgr.mlx_inference_health_check()
 
-        messenger.print_status_ok(f'MLX server running with model {model_name_res} on port {llm_config.MLX_PORT}.')
+        messenger.print_status_ok(f'MLX server running with model {CommonAppData.active_model_key} on port {CommonAppData.mlx_server_config['mlx_port']}.')
 
     except Exception as err:
         stop_llm.main()
         traceback.print_exc()
         messenger.print_failure(f'MLX server start failure and system shutdown: {err}')
 
+
     try:
         if proxy_start_rdy == 'START':
             messenger.print_heading('Starting Proxy Server')
-            proxy_pid = proxy_mgr.start_proxy_server(model_name_res)
+            proxy_pid = proxy_mgr.start_proxy_server()
             messenger.print_message(f"Proxy server pid: {proxy_pid}.")
-            pidfile_mgr.write_pidfile('proxy', proxy_pid, model_name_res)
+            pidfile_mgr.write_pidfile('proxy', proxy_pid)
 
         proxy_mgr.wait_for_proxy_server()
-        proxy_mgr.proxy_inference_health_check(model_name_res)
+        proxy_mgr.proxy_inference_health_check()
 
 
-        messenger.print_status_ok(f'Proxy server running with model {model_name_res} on port {llm_config.PROXY_PORT}.')
+        messenger.print_status_ok(f'Proxy server running with model {CommonAppData.active_model_key} on port {CommonAppData.proxy_server_config['proxy_port']}.')
 
     except Exception as err:
         stop_llm.main()
