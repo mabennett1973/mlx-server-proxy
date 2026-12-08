@@ -1,7 +1,7 @@
 #!/bin/zsh
 #  Copy to desktop
 
-cd ~/mlx-lm-server-proxy || exit 1
+cd ~/mlx-server-proxy || exit 1
 
 source .venv/bin/activate || exit 1
 
