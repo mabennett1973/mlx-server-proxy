@@ -1,3 +1,4 @@
-mlx-lm
-httpx
-quart
+mlx-lm~=0.8.3
+mlx-vlm~=0.32.2
+httpx~=0.29.0
+quart~=0.23.1

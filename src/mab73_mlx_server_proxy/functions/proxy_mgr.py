@@ -141,9 +141,6 @@ def start_proxy_server():
         sys.executable, "-u", "-m",
         "mab73_mlx_server_proxy.functions.proxy_server",
         "--common_app_data", CommonAppData.to_json()
-        # "--host", str(CommonAppData.proxy_server_config['proxy_host']),
-        # "--port", str(CommonAppData.proxy_server_config['proxy_port']),
-        # "--model", str(CommonAppData.model_name_res)
     ]
 
     try:

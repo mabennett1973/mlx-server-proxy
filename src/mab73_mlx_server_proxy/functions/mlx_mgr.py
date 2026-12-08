@@ -127,11 +127,14 @@ def mlx_inference_health_check(port=None):
         "max_tokens": CommonAppData.general_config['health_check_max_tokens']
     }
 
+    inference_test_key = CommonAppData.general_config.get('inference_test_key', "INF_TEST_KDNPRKDNCHGKEPFWD_INF_TEST")
+
     request = urllib.request.Request(
         chat_url,
         data=json.dumps(payload).encode("utf-8"),
         headers={
             "Content-Type": "application/json",
+            "Authorisation": f"Bearer {inference_test_key}"
         },
         method="POST",
     )
@@ -288,6 +291,8 @@ def start_mlx_server():
         if isinstance(setting_value, (int, str, float, bool)):
             rslv_value = str(setting_value)
         else:
+            if isinstance(setting_value, dict) and not setting_value:
+                continue
             try:
                 rslv_value = json.dumps(setting_value)
             except Exception:

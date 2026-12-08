@@ -7,6 +7,7 @@ from quart import Quart, Response, jsonify, request
 
 from mab73_mlx_server_proxy.classes.common_app_data import CommonAppData
 from mab73_mlx_server_proxy.functions.mlx_mgr import mlx_server_listening
+from mab73_mlx_server_proxy.functions.utils import deep_merge
 
 
 def parse_args():
@@ -15,7 +16,6 @@ def parse_args():
     return parser.parse_args()
 
 
-CURRENT_MODEL = None
 HOP_BY_HOP_HEADERS = {
     "connection",
     "keep-alive",
@@ -84,7 +84,8 @@ async def health_status():
 
     return jsonify({
         "status": "healthy" if connected else "degraded",
-        "model": CURRENT_MODEL,
+        "model_name": CommonAppData.active_model_key,
+        "model": CommonAppData.model_name_res,
         "mlx_server": (
             "connected" if connected else "disconnected"
         ),
@@ -96,7 +97,6 @@ async def get_models():
     target_url = f"{CommonAppData.mlx_server_config['mlx_host']}:{CommonAppData.mlx_server_config['mlx_port']}/v1/models"
 
     try:
-        CommonAppData.general_config['connect_timeout']
         timeout = httpx.Timeout(
             connect=CommonAppData.general_config['connect_timeout'],
             read=CommonAppData.general_config['ready_timeout'],
@@ -221,7 +221,7 @@ async def get_models():
 
 @app.route("/<path:path>", methods=["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS", "HEAD"])
 async def proxy(path):
-    if CURRENT_MODEL is None:
+    if CommonAppData.model_name_res is None:
         return error_response(
             "No model is currently loaded. Please start the MLX server first.",
             "service_unavailable",
@@ -230,6 +230,7 @@ async def proxy(path):
             "model",
         )
 
+    model_config = CommonAppData.avail_models_conf.get(CommonAppData.active_model_key, {})
     target_url = f"{CommonAppData.mlx_server_config['mlx_host']}:{CommonAppData.mlx_server_config['mlx_port']}/{path}"
 
     # Read the request body once. Keep its original bytes for forwarding.
@@ -258,6 +259,12 @@ async def proxy(path):
     is_streaming = False
 
     if request_json is not None:
+        # Inject default chat data
+        inject_dict = model_config.get('system_config', {}).get('request_inject', None)
+        
+        if inject_dict and isinstance(inject_dict, dict):
+            request_json = deep_merge(inject_dict, request_json)
+
         is_streaming = request_json.get("stream", False)
 
         if not isinstance(is_streaming, bool):
@@ -272,16 +279,16 @@ async def proxy(path):
         request_model = request_json.get("model")
 
         if request_model == CommonAppData.general_config['active_model_name']:
-            app.logger.info(f'Model name rewrite from {request_model} to {CURRENT_MODEL}.')
-            request_json["model"] = CURRENT_MODEL
+            app.logger.info(f'Model name rewrite from {request_model} to {CommonAppData.model_name_res}.')
+            request_json["model"] = CommonAppData.model_name_res
 
             # Re-serialise the modified request body.
             raw_data = json.dumps(request_json).encode("utf-8")
 
-        elif request_model and request_model != CURRENT_MODEL:
+        elif request_model and request_model != CommonAppData.model_name_res:
             return error_response(
                 f"The model '{request_model}' is not currently loaded. "
-                f"Current model: '{CURRENT_MODEL}'",
+                f"Current model: '{CommonAppData.model_name_res}'",
                 "invalid_request_error",
                 "model_not_loaded",
                 400,
@@ -296,6 +303,37 @@ async def proxy(path):
         and key.lower() not in {"host", "content-length"}
     }
 
+    model_config = CommonAppData.avail_models_conf.get(CommonAppData.active_model_key, {})
+
+    # Check authorisation key
+    model_auth_keys = model_config.get('system_config', {}).get('access_keys', None)
+
+    if model_auth_keys and isinstance(model_auth_keys, list):
+        auth_hdr = headers.get('Authorization', "")
+        auth_hdr_parts = auth_hdr.split(maxsplit=1)
+
+        if len(auth_hdr_parts) !=2 or auth_hdr_parts[0].lower() != 'bearer' or not auth_hdr_parts[1].strip():
+            return error_response(
+                f"Unauthorised request, badly formed request header.",
+                "unauthorised_request_error",
+                "bad_header",
+                401,
+                None,
+            )
+
+        auth_token = auth_hdr_parts[1].strip()
+        inference_test_key = CommonAppData.general_config.get('inference_test_key', "INF_TEST_KDNPRKDNCHGKEPFWD_INF_TEST")
+
+        if auth_token not in model_auth_keys and auth_token != inference_test_key:
+            return error_response(
+                f"Unauthorised request, incorrect key.",
+                "unauthorised_request_error",
+                "incorrect_key",
+                401,
+                None,
+            )
+
+    # Process Request
     timeout = httpx.Timeout(
         connect=CommonAppData.general_config['connect_timeout'],
         read=None if is_streaming else CommonAppData.general_config['ready_timeout'],
@@ -431,14 +469,12 @@ if __name__ == "__main__":
     except Exception as err:
         raise SystemExit(f"Error: {err}")
 
-    CURRENT_MODEL = CommonAppData.active_model_key
-
     host = CommonAppData.proxy_server_config['proxy_host']
     port = int(CommonAppData.proxy_server_config['proxy_port'])
 
     print(
         f"Starting Quart proxy server with model "
-        f"{CURRENT_MODEL} on port {port} "
+        f"{CommonAppData.model_name_res} on port {port} "
         f"with host {host}.",
         flush=True,
     )

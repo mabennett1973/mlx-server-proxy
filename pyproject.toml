@@ -4,24 +4,32 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mab73-mlx-server-proxy"
-version = "0.1.0"
+version = "1.0.0"
 description = "TODO: Add project description"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 license = "MIT"
+
 authors = [
     { name = "Mark Bennett", email = "mark@bennettuk.com" }
 ]
+
 keywords = []
+
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Operating System :: OS Independent",
+    "Operating System :: Mac OS",
 ]
 
 dependencies = [
-    # "requests>=2.31",
+    "mlx-vlm>=0.8.4",
+    "mlx-lm>=0.32.2",
+    "httpx~=0.29.0",
+    "quart~=0.23.1"
 ]
+
+
 
 [project.optional-dependencies]
 dev = [
@@ -29,9 +37,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/mabennett1973/mabennett1973-mlx-lm-server-proxy"
-Repository = "https://github.com/mabennett1973/mabennett1973-mlx-lm-server-proxy"
-Issues = "https://github.com/mabennett1973/mabennett1973-mlx-lm-server-proxy/issues"
+Homepage = "https://github.com/mabennett1973/mlx-server-proxy"
+Repository = "https://github.com/mabennett1973/mlx-server-proxy"
+Issues = "https://github.com/mabennett1973/mlx-server-proxy/issues"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

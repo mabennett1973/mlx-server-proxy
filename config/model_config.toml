@@ -27,10 +27,7 @@
         top_p = 0.95
         top_k = 20
         max_tokens = 32000
-
-        # MODEL CHAT TEMPLATE ARGS (IF SERVER SUPPORTS)
-        ["mlx-community/Qwen3.5-122B-A10B-mxfp4".model_config.chat_template_args]
-            thinking = true
+        chat_template_args = {thinking = true}
 
 # -----------------------------------
 
@@ -54,9 +51,6 @@
 
         ]
 
-        # PARAMS TO INJECT INTO EVERY COMPLETION REQUEST
-        ["mlx-community/Qwen3-Coder-Next-6Bit".system_config.request_inject]
-
     # CONFIG MODEL PARAMS (MODEL SPECIFIC)
     ["mlx-community/Qwen3-Coder-Next-6Bit".model_config]
 
@@ -64,10 +58,7 @@
         top_p = 0.95
         top_k = 20
         max_tokens = 32000
-
-        # MODEL CHAT TEMPLATE ARGS (IF SERVER SUPPORTS)
-        ["mlx-community/Qwen3-Coder-Next-6Bit".model_config.chat_template_args]
-            thinking = true
+        chat_template_args = {thinking = true}
 
 # -----------------------------------
 
@@ -92,7 +83,8 @@
         ]
 
         # PARAMS TO INJECT INTO EVERY COMPLETION REQUEST
-        ["mlx-community/Qwen3.8-27B-8bit".system_config.request_inject]
+        request_inject = {thinking = true, reasoning_effort = "medium", preserve_thinking = false}
+
 
     # CONFIG MODEL PARAMS (MODEL SPECIFIC)
     ["mlx-community/Qwen3.8-27B-8bit".model_config]
@@ -101,12 +93,7 @@
         top_p = 0.95
         top_k = 20
         max_tokens = 32000
-
-        # MODEL CHAT TEMPLATE ARGS (IF SERVER SUPPORTS)
-        ["mlx-community/Qwen3.8-27B-8bit".model_config.chat_template_args]
-            thinking = true
-            reasoning_effort = "medium"
-            preserve_thinking = false
+        # chat_template_args = {thinking = true, reasoning_effort = "medium", preserve_thinking = false}
 
 # -----------------------------------
 
@@ -131,8 +118,7 @@
         ]
 
         # PARAMS TO INJECT INTO EVERY COMPLETION REQUEST
-        ["mlx-community/Qwen4-35B-A3B-8bit".system_config.request_inject]
-            chat_template_args = {thinking = true, reasoning_effort = "medium", preserve_thinking = false}
+        request_inject = {reasoning_effort = "high", preserve_thinking = false}
 
     # CONFIG MODEL PARAMS (MODEL SPECIFIC)
     ["mlx-community/Qwen4-35B-A3B-8bit".model_config]
@@ -141,13 +127,4 @@
         top_k = 20
         max_tokens = 32000
 
-        # MODEL CHAT TEMPLATE ARGS (IF SERVER SUPPORTS)
-        ["mlx-community/Qwen4-35B-A3B-8bit".model_config.chat_template_args]
-            thinking = true
-            reasoning_effort = "medium"
-            preserve_thinking = false
-
 # -----------------------------------
-
-
-

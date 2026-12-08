@@ -1,6 +1,8 @@
 import os
 
 from pathlib import Path
+from copy import deepcopy
+
 
 from ..classes.common_app_data import CommonAppData
 
@@ -38,3 +40,15 @@ def generate_process_env():
         )
 
     return env_copy
+
+
+def deep_merge(first: dict, second: dict) -> dict:
+    result = deepcopy(first)
+
+    for key, value in second.items():
+        if isinstance(result.get(key), dict) and isinstance(value, dict):
+            result[key] = deep_merge(result[key], value)
+        else:
+            result[key] = deepcopy(value)
+
+    return result
