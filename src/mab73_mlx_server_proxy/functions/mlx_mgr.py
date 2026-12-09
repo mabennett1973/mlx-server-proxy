@@ -36,8 +36,6 @@ def mlx_server_listening(port=None, return_models=False):
 
     models_url = f"http://127.0.0.1:{port}/v1/models"
     
-    print(f'Checking mlx server listening at {models_url}.')
-
     try:
         request = urllib.request.Request(
             models_url,
@@ -108,7 +106,7 @@ def mlx_inference_health_check(port=None):
     start_time = time.monotonic()
     safety_count = 0
 
-    model = CommonAppData.active_model_key
+    model = CommonAppData.model_name_res
     chat_url = f"http://127.0.0.1:{port}/v1/chat/completions"
 
     print(f'Running inference healthcheck for model {model} at {chat_url}.')
@@ -298,7 +296,7 @@ def start_mlx_server():
             except Exception:
                 raise Exception(f'Failed to json parse non primitive setting: {setting_key}')
 
-        rslv_key = f'--{setting_key.replace('_', '-')}'
+        rslv_key = f"--{setting_key.replace('_', '-')}"
         
         model_arg_list.append(rslv_key)
         model_arg_list.append(rslv_value)
@@ -310,7 +308,7 @@ def start_mlx_server():
         *model_arg_list
     ]
 
-    # Disable APC and disk-backed storage for MLX-VLM
+    # Disable APC and disk-backed storage
     process_env = os.environ.copy()
     process_env['APC_ENABLED'] = '0'
     process_env['APC_DISK_ENABLED'] = '0'
@@ -318,7 +316,7 @@ def start_mlx_server():
     try:
         log_file_ref = open(log_file, "w")
     except Exception as err:
-        raise Exception(f'Failed to open mlx log file: {log_file_ref}.') from err
+        raise Exception(f'Failed to open mlx log file: {log_file}.') from err
 
     try:
         process = subprocess.Popen(

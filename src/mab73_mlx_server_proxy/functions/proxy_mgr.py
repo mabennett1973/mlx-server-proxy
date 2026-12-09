@@ -70,8 +70,7 @@ def proxy_server_listening(port=None):
 
         try:
             body = json.loads(
-                response.read().decode("utf-8"),
-                indent=2
+                response.read().decode("utf-8")
             )
 
             print(f'ℹ Proxy server health check response:\n{body}')
@@ -127,7 +126,6 @@ def proxy_inference_health_check(port=None):
 def start_proxy_server():
     print(f'Starting proxy server for model {CommonAppData.model_name_res}.')
 
-    CommonAppData.general_config['working_dir']
     working_dir = Path(CommonAppData.general_config['working_dir']).expanduser().resolve()
 
     try:

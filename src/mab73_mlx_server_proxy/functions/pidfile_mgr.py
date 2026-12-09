@@ -63,7 +63,7 @@ def write_pidfile(pid_type, pid_id):
     if not isinstance(pid_id, int):
         raise Exception(f'Pid for {pid_type} should be type int.')
 
-    if CommonAppData.model_name_res != None and not isinstance(CommonAppData.model_name_res, str):
+    if CommonAppData.model_name_res is not None and not isinstance(CommonAppData.model_name_res, str):
         raise Exception(f'Resolved model path for {pid_type} should be type string.')
 
     try:
@@ -95,6 +95,6 @@ def clear_pidfile(pid_type):
     try:
         if os.path.exists(pidfile):
             os.remove(pidfile)
-            return True
+        return True
     except Exception as err:
         raise Exception(f'Error removing {pid_type} pid file.') from err

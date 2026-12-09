@@ -1,0 +1,51 @@
+Issue 1: Corrected mlx_mgr at line 111 by changing to model = CommonAppData.model_name_res so the model name is correct for the inference test.
+
+Issue 2.1: Added an __init__.py to classes/
+
+Issue 2.2: We will completing the CI files once testing is completed.
+
+Issue 2.3: Inference key no longer hard coded and built dynamically for that instance. Param_configurator.py line 82 added: CommonAppData.general_config['inference_test_key'] = ''.join(secrets.choice(string.ascii_letters + string.digits) for _ in range(15))
+
+Issue 2.4: This is not a huge issue from a security perspective. The application is designed to manage access to the models to provide a degree of control, say when a user is using one model for software dev and they don't want to allow other users to access for general chat.
+
+Issue 2.5: See rationale behind issue 2.4 not being taken forwards.
+
+Issue 3.1: hypercorn_config implementation corrected by refactor of run_proxy_server in proxy_server.py.
+
+Issue 3.2: Added check for less than 1 to start_llm.py at line 45.
+
+Issue 3.3: Changed to auth_hdr = request.headers.get('Authorization', "") to avoid the case sensitivity issue. Also using secrets to compare the keys.
+
+
+Issue 3.4: I note the point on incorrect arguments being passed by the developer using. However, this would fail with a log entry. White listing is another minefield as this would need to be updated if mlx-lm or mlx-vlm were changed. Therefore, leaving as is.
+
+Issue 3.5. The intent is that the developer can override the defaults in this case, but initial ones are provided for ease of quick setup. For VLM, temp has been change to temperature, as temp was a carry over from mlx-lm. top_k has been removed if not supported.
+
+Issue 3.6: The blocking in the /health route is now fixed with connected = await asyncio.to_thread(mlx_server_listening). This ensures the proxy side is not blocked but mlx_mgr remains sync as part of the start up process for the mlx server. print() removed from mlx_server_listening
+
+Issue 3.7: Corrected to log_file.
+
+Issue 4.1: Corrected.
+Issue 4.2: Corrected.
+Issue 4.3: Removed.
+Issue 4.4: Removed indent=2.
+Issue 4.5: Removed.
+Issue 4.6: Left as is, there was a reason I cannot recall.
+Issue 4.7: Corrected.
+Issue 4.8: Incorrect, I would want to return false for other 200 codes.
+Issue 4.9: Believe correct as is per required logic flow.
+Issue 4.10: Corrected.
+Issue 4.11: Corrected.
+Issue 4.12: Intentional, runs as a stand alone process.
+Issue 4.13: Removed is True.
+Issue 4.14: Globally corrected.
+Issue 4.15: Will do after docs update when testing completed.
+Issue 4.16: Corrected.
+Issue 4.17: Corrected.
+Issue 4.18: Corrected.
+Issue 4.19: Will remove after testing.
+Issue 4.20: Will reflect in documentation that path needs amending unless a better solution is proposed.
+Issue 4.21: Corrected comment.
+
+
+

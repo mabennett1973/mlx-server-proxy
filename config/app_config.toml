@@ -7,7 +7,6 @@
     health_check_max_tokens = 256
     models_path = "~/llm-models"
     active_model_name = "mlx.server.local.active"
-    inference_test_key = "INF_TEST_KDNPRKDNCHGKEPFWD_INF_TEST"
 
 [mlx_server_config]
     mlx_host = "127.0.0.1"

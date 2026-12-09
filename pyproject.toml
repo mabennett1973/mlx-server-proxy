@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "TODO: Add project description"
 readme = "README.md"
 requires-python = ">=3.13"
-license = "GNU Lesser General Public License"
+license = "LGPL-3.0-or-later"
 
 authors = [
     { name = "Mark Bennett", email = "mark@bennettuk.com" }
@@ -19,7 +19,8 @@ keywords = []
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Operating System :: Mac OS",
+    "Operating System :: MacOS :: MacOS X"
+",
 ]
 
 dependencies = [
@@ -27,6 +28,7 @@ dependencies = [
     "mlx-lm",
     "httpx",
     "quart"
+    "hypercorn"
 ]
 
 

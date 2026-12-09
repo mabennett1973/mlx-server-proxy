@@ -118,7 +118,7 @@
         ]
 
         # PARAMS TO INJECT INTO EVERY COMPLETION REQUEST
-        request_inject = {reasoning_effort = "high", preserve_thinking = false, temp = 0.3, top_p = 0.95, top_k = 20, max_tokens = 32000}
+        request_inject = {reasoning_effort = "high", preserve_thinking = false, temperature = 0.3, top_p = 0.95, max_tokens = 32000}
 
     # CONFIG MODEL PARAMS (MODEL SPECIFIC)
     ["mlx-community/Qwen4-35B-A3B-8bit".model_config]

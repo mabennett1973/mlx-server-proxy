@@ -28,14 +28,14 @@ def shutdown_proxy_server():
             choice = input(f"Do you wish to attempt a force shutdown for the service on port {CommonAppData.proxy_server_config['proxy_port']} (Y/N): ")
 
             if choice.lower() not in ['y', 'yes']:
-                raise Exception(f'Failed to shutdown service on port {CommonAppData.proxy_server_config['proxy_port']}.')
+                raise Exception("Failed to shutdown service on port {CommonAppData.proxy_server_config['proxy_port']}.")
 
             proxy_port_pid = proxy_mgr.get_pid_on_proxy_port()
             if proxy_port_pid:
                 proxy_mgr.stop_proxy_server(proxy_port_pid)
                 time.sleep(5)
                 if proxy_mgr.proxy_server_listening() or proxy_mgr.get_pid_on_proxy_port():
-                    raise Exception(f'Failed to shutdown service on port {CommonAppData.proxy_server_config['proxy_port']}.')
+                    raise Exception(f"Failed to shutdown service on port {CommonAppData.proxy_server_config['proxy_port']}.")
 
         messenger.print_status_ok('Proxy server shutdown.')
 
@@ -75,14 +75,14 @@ def shutdown_mlx_server():
             choice = input(f"Do you wish to attempt a force shutdown for the service on port {CommonAppData.mlx_server_config['mlx_port']} (Y/N): ")
 
             if choice.lower() not in ['y', 'yes']:
-                raise Exception(f'Failed to shutdown service on port {CommonAppData.mlx_server_config['mlx_port']}.')
+                raise Exception(f"Failed to shutdown service on port {CommonAppData.mlx_server_config['mlx_port']}.")
 
             mlx_port_pid = mlx_mgr.get_pid_on_mlx_port()
             if mlx_port_pid:
                 mlx_mgr.stop_mlx_server(mlx_port_pid)
                 time.sleep(5)
                 if mlx_mgr.mlx_server_listening():
-                    raise Exception(f'Failed to shutdown service on port {CommonAppData.mlx_server_config['mlx_port']}.')
+                    raise Exception(f"Failed to shutdown service on port {CommonAppData.mlx_server_config['mlx_port']}.")
 
         messenger.print_status_ok('Mlx server shutdown.')
     except Exception as err:

@@ -2,6 +2,7 @@ import argparse
 import json
 import httpx
 import time
+import secrets
 
 from quart import Quart, Response, jsonify, request
 
@@ -79,31 +80,41 @@ def filter_headers(headers, decoded_body=False):
     }
 
 
-
-
-
 def run_proxy_server(app):
 
-    config = Config()
+    # Application defaults
+    hypercorn_params = {
+        "bind": [
+            f"{CommonAppData.proxy_server_config['proxy_host']}:"
+            f"{CommonAppData.proxy_server_config['proxy_port']}"
+        ],
+        "accesslog": None,
+        "errorlog": "-",
+        "loglevel": CommonAppData.proxy_server_config['proxy_log_level'],
+        "graceful_timeout": 120,
+        "shutdown_timeout": 30,
+        "keep_alive_timeout": 5,
+    }
 
-    # Configure the listening address
+    # Load developer configuration
+    hypercorn_config = CommonAppData.proxy_server_config.get(
+        'hypercorn_config', {}
+    )
+
+    if not isinstance(hypercorn_config, dict):
+        raise ValueError("hypercorn_config must be a dictionary")
+
+    # Merge defaults with developer overrides
+    hypercorn_params.update(hypercorn_config)
+
+    # Create Hypercorn configuration
+    config = Config.from_mapping(hypercorn_params)
+
+    # Enforce application-controlled settings
     config.bind = [
         f"{CommonAppData.proxy_server_config['proxy_host']}:"
         f"{CommonAppData.proxy_server_config['proxy_port']}"
     ]
-
-    config.accesslog = None
-    config.errorlog = "-"
-    config.loglevel = CommonAppData.proxy_server_config['proxy_log_level']
-    config.graceful_timeout = 120
-    config.shutdown_timeout = 30
-    config.keep_alive_timeout = 5
-
-    hypercorn_config = CommonAppData.proxy_server_config.get('hypercorn_config', {})
-
-    if hypercorn_config and isinstance(hypercorn_config, dict):
-        config.from_mapping(hypercorn_config)
-
     config.use_reloader = False
     config.workers = 1
 
@@ -126,11 +137,10 @@ def run_proxy_server(app):
     asyncio.run(run())
 
 
-
 @app.route("/health", methods=["GET"])
 async def health_status():
     try:
-        connected = mlx_server_listening()
+        connected = await asyncio.to_thread(mlx_server_listening)
     except Exception:
         app.logger.exception("MLX health check failed.")
         connected = False
@@ -261,7 +271,7 @@ async def get_models():
 
     # Preserve the first model's metadata and replace its ID.
     active_model = dict(models[0])
-    request_model_name = active_model["id"]
+    request_model_name = active_model.get('id', None)
     active_model["id"] = CommonAppData.general_config['active_model_name'] 
     active_model["object"] = "model"
 
@@ -359,15 +369,22 @@ async def proxy(path):
     model_config = CommonAppData.avail_models_conf.get(CommonAppData.active_model_key, {})
 
     # Check authorisation key
-    model_auth_keys = model_config.get('system_config', {}).get('access_keys', None)
+    model_auth_keys = model_config.get(
+        'system_config', {}
+    ).get('access_keys', None)
 
     if model_auth_keys and isinstance(model_auth_keys, list):
-        auth_hdr = headers.get('Authorization', "")
+
+        auth_hdr = request.headers.get('Authorization', "")
         auth_hdr_parts = auth_hdr.split(maxsplit=1)
 
-        if len(auth_hdr_parts) !=2 or auth_hdr_parts[0].lower() != 'bearer' or not auth_hdr_parts[1].strip():
+        if (
+            len(auth_hdr_parts) != 2
+            or auth_hdr_parts[0].lower() != 'bearer'
+            or not auth_hdr_parts[1].strip()
+        ):
             return error_response(
-                f"Unauthorised request, badly formed request header.",
+                "Unauthorised request, badly formed request header.",
                 "unauthorised_request_error",
                 "bad_header",
                 401,
@@ -375,11 +392,27 @@ async def proxy(path):
             )
 
         auth_token = auth_hdr_parts[1].strip()
-        inference_test_key = CommonAppData.general_config.get('inference_test_key', "INF_TEST_KDNPRKDNCHGKEPFWD_INF_TEST")
 
-        if auth_token not in model_auth_keys and auth_token != inference_test_key:
+        inference_test_key = CommonAppData.general_config.get('inference_test_key', None)
+
+        if not inference_test_key:
             return error_response(
-                f"Unauthorised request, incorrect key.",
+                f"Server error, missing inference test key.",
+                "server_error",
+                "missing_inference_key",
+                500,
+                None,
+            )
+
+        valid_keys = model_auth_keys + [inference_test_key]
+
+        if not any(
+            isinstance(key, str)
+            and secrets.compare_digest(auth_token, key)
+            for key in valid_keys
+        ):
+            return error_response(
+                "Unauthorised request, incorrect key.",
                 "unauthorised_request_error",
                 "incorrect_key",
                 401,
@@ -533,9 +566,12 @@ if __name__ == "__main__":
         f"with host {host}.",
         flush=True,
     )
-
-    run_proxy_server(app)
-
+    try:
+        run_proxy_server(app)
+    except Exception as err:
+        raise SystemExit(f"Error: {err}") from err
+    
+    
     # app.run(
     #     host=host,
     #     port=port,

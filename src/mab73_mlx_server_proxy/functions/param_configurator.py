@@ -1,4 +1,6 @@
 import tomllib
+import secrets
+import string
 
 from pathlib import Path
 from os import getenv
@@ -49,19 +51,19 @@ def get_config_data() -> dict:
         raise Exception(f'Model configuration file not found at \'{resolved_model_conf_path}\'.')
 
     if not Path.is_file(resolved_app_conf_path):
-        raise Exception(f'App configuration file not found at \'{resolved_model_conf_path}\'.')
+        raise Exception(f'App configuration file not found at \'{resolved_app_conf_path}\'.')
 
     try:
         with resolved_model_conf_path.open("rb") as f:
             model_configs = tomllib.load(f)
     except Exception as err:
-        raise Exception(f'Error processing model configuration file {resolved_model_conf_path}: str{err}') from err
+        raise Exception(f'Error processing model configuration file {resolved_model_conf_path}: {err}') from err
 
     try:
         with resolved_app_conf_path.open("rb") as f:
             app_conf = tomllib.load(f)
     except Exception as err:
-        raise Exception(f'Error processing app configuration file {resolved_app_conf_path}: str{err}') from err
+        raise Exception(f'Error processing app configuration file {resolved_app_conf_path}: {err}') from err
 
     return {
         'app_conf': app_conf,
@@ -79,6 +81,8 @@ def populate_app_config(app_conf_data: dict):
             )
         )
 
+    CommonAppData.general_config['inference_test_key'] = ''.join(secrets.choice(string.ascii_letters + string.digits) for _ in range(15))
+
     for params in PROXY_SERV_CONFIG_REQ:
         CommonAppData.proxy_server_config[params['param_name']] = params['param_type'](
             app_conf_data.get(
@@ -89,7 +93,7 @@ def populate_app_config(app_conf_data: dict):
         )
 
     hypercorn_config = app_conf_data.get('proxy_server_config', {}).get('hypercorn_config', {})
-    print(hypercorn_config)
+
     if hypercorn_config and isinstance(hypercorn_config, dict):
         CommonAppData.proxy_server_config['hypercorn_config'] = hypercorn_config
     
