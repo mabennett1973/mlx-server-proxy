@@ -31,7 +31,6 @@ HOP_BY_HOP_HEADERS = {
 
 app = Quart(__name__)
 app.url_map.strict_slashes = False
-app.logger.setLevel(CommonAppData.proxy_server_config['proxy_log_level'].upper())
 
 
 def error_response(
@@ -94,7 +93,7 @@ async def health_status():
 
 @app.route("/v1/models", methods=["GET"])
 async def get_models():
-    target_url = f"{CommonAppData.mlx_server_config['mlx_host']}:{CommonAppData.mlx_server_config['mlx_port']}/v1/models"
+    target_url = f"http://{CommonAppData.mlx_server_config['mlx_host']}:{CommonAppData.mlx_server_config['mlx_port']}/v1/models"
 
     try:
         timeout = httpx.Timeout(
@@ -231,7 +230,7 @@ async def proxy(path):
         )
 
     model_config = CommonAppData.avail_models_conf.get(CommonAppData.active_model_key, {})
-    target_url = f"{CommonAppData.mlx_server_config['mlx_host']}:{CommonAppData.mlx_server_config['mlx_port']}/{path}"
+    target_url = f"http://{CommonAppData.mlx_server_config['mlx_host']}:{CommonAppData.mlx_server_config['mlx_port']}/{path}"
 
     # Read the request body once. Keep its original bytes for forwarding.
     raw_data = await request.get_data()
@@ -468,6 +467,8 @@ if __name__ == "__main__":
         CommonAppData.from_json(args.common_app_data)
     except Exception as err:
         raise SystemExit(f"Error: {err}")
+
+    app.logger.setLevel(CommonAppData.proxy_server_config['proxy_log_level'].upper())
 
     host = CommonAppData.proxy_server_config['proxy_host']
     port = int(CommonAppData.proxy_server_config['proxy_port'])

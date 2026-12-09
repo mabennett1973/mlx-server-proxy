@@ -4,6 +4,7 @@ from .functions import messenger
 from .functions import mlx_mgr
 from .functions import proxy_mgr
 from .functions import pidfile_mgr
+from .functions import param_configurator
 from .classes.common_app_data import CommonAppData
 
 def shutdown_proxy_server():
@@ -102,6 +103,7 @@ def shutdown_mlx_server():
 
 def main():
     messenger.print_heading('Shutdown Servers')
+    param_configurator.run_configurator()
     shutdown_proxy_server()
     shutdown_mlx_server()
 

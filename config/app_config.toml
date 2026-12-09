@@ -1,5 +1,5 @@
 [general_config]
-    working_dir = "~/mlx-lm-server-proxy/run"
+    working_dir = "~/mlx-server-proxy/run"
     ready_timeout = 30
     connect_timeout = 10
     retry_interval = 2
@@ -14,7 +14,7 @@
     mlx_port = 9130
     mlx_pid_file = "mlx_srvr.pid"
     mlx_log_file = "mlx_logfile.log"
-    mlx_log_level = "WARN"
+    mlx_log_level = "WARNING"
 
 
 [proxy_server_config]
@@ -22,4 +22,4 @@
     proxy_port = 9121
     proxy_pid_file = "proxy_srvr.pid"
     proxy_log_file = "proxy_logfile.log"
-    proxy_log_level = "WARN"
+    proxy_log_level = "WARNING"

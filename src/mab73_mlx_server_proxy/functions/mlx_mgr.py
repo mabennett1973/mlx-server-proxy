@@ -105,6 +105,9 @@ def mlx_inference_health_check(port=None):
     if port is None:
         port=CommonAppData.mlx_server_config['mlx_port']
 
+    start_time = time.monotonic()
+    safety_count = 0
+
     model = CommonAppData.active_model_key
     chat_url = f"http://127.0.0.1:{port}/v1/chat/completions"
 
@@ -134,34 +137,41 @@ def mlx_inference_health_check(port=None):
         data=json.dumps(payload).encode("utf-8"),
         headers={
             "Content-Type": "application/json",
-            "Authorisation": f"Bearer {inference_test_key}"
+            "Authorization": f"Bearer {inference_test_key}"
         },
         method="POST",
     )
 
-    try:
-        with urllib.request.urlopen(
-            request,
-            timeout=CommonAppData.general_config['health_check_timeout'],
-        ) as response:
+    while safety_count < 20:
+        safety_count += 1
 
-            status = response.status
+        try:
+            with urllib.request.urlopen(
+                request,
+                timeout=CommonAppData.general_config['health_check_timeout'],
+            ) as response:
 
-            body = json.loads(
-                response.read().decode("utf-8")
-            )
+                status = response.status
 
-    except urllib.error.HTTPError as err:
-        raise Exception(f"✗ Inference check, HTTP error: {err.code}.") from err
+                body = json.loads(
+                    response.read().decode("utf-8")
+                )
 
-    except urllib.error.URLError as err:
-        raise Exception(f"✗ Inference check, could not contact server: {err}") from err
+        except urllib.error.HTTPError as err:
+            if err.code == 503 and time.monotonic() - start_time < CommonAppData.general_config['ready_timeout'] and safety_count < 20:
+                print(f'Server not ready for inference test on request {safety_count}, awaiting retry.')
+                time.sleep(CommonAppData.general_config['retry_interval'])
+                continue
+            raise Exception(f"✗ Inference check, HTTP error: {err.code}.") from err
 
-    except TimeoutError:
-        raise Exception("✗ Inference check, inference request timed out.")
+        except urllib.error.URLError as err:
+            raise Exception(f"✗ Inference check, could not contact server: {err}") from err
 
-    except json.JSONDecodeError:
-        raise Exception("✗ Inference check, server returned invalid JSON.")
+        except TimeoutError:
+            raise Exception("✗ Inference check, inference request timed out.")
+
+        except json.JSONDecodeError:
+            raise Exception("✗ Inference check, server returned invalid JSON.")
 
     print(f"Inference check, HTTP status: {status}")
 
@@ -274,19 +284,9 @@ def start_mlx_server():
 
     model_server = mlx_config['system_config'].get('model_server')
 
-    if model_server == 'VLM':
-        model_recognised_keys = CommonAppData.mlx_server_config['vlm_server_args']
-    elif model_server == 'LM':
-         model_recognised_keys = CommonAppData.mlx_server_config['lm_server_args']
-    else:
-        raise Exception(f'Unrecognised model server type in configuration')
-
     for setting_key, setting_value in mlx_config.get('model_config', {}).items():
         if setting_value is None or setting_key in ['model']:
             continue
-
-        if setting_key not in model_recognised_keys:
-            raise Exception(f'Unrecognised key of {setting_key} for {model_server} server config.')
 
         if isinstance(setting_value, (int, str, float, bool)):
             rslv_value = str(setting_value)
@@ -310,6 +310,11 @@ def start_mlx_server():
         *model_arg_list
     ]
 
+    # Disable APC and disk-backed storage for MLX-VLM
+    process_env = os.environ.copy()
+    process_env['APC_ENABLED'] = '0'
+    process_env['APC_DISK_ENABLED'] = '0'
+
     try:
         log_file_ref = open(log_file, "w")
     except Exception as err:
@@ -318,6 +323,7 @@ def start_mlx_server():
     try:
         process = subprocess.Popen(
             start_command,
+            env=process_env,
             stdin=subprocess.DEVNULL,
             stdout=log_file_ref,
             stderr=subprocess.STDOUT,

@@ -401,8 +401,8 @@ are edited directly in source.
 | `HEALTH_CHECK_TIMEOUT` | `120` | int (s) | Timeout for the functional inference health-check request. Generous to allow first-token latency on large models. |
 | `HEALTH_CHECK_MAX_TOKENS` | `256` | int | `max_tokens` for the health-check completion — enough to produce the expected short reply without a long generation. |
 | `MODELS_PATH` | `"~/llm-models"` | str | Base directory where local model folders live. A model's full path is `MODELS_PATH / <rel_path>`. |
-| `MLX_LOG_LEVEL` | `'WARN'` | str | Log level passed to the MLX server as `--log_level`. |
-| `PROXY_LOG_LEVEL` | `'WARN'` | str | Log level for the Quart proxy app (`app.logger.setLevel`). |
+| `MLX_LOG_LEVEL` | `'WARNING'` | str | Log level passed to the MLX server as `--log_level`. |
+| `PROXY_LOG_LEVEL` | `'WARNING'` | str | Log level for the Quart proxy app (`app.logger.setLevel`). |
 | `ACTIVE_MODEL_NAME` | `'mlx.server.local.active'` | str | The virtual model id the proxy advertises and that clients must request. The proxy rewrites it to the real loaded model. |
 
 > **Note on the catch-all timeouts.** The generic `/<path:path>` proxy route
@@ -500,7 +500,7 @@ So the example entry above produces (conceptually):
 ```
 python -u -m mlx_lm server \
   --model /Users/…/llm-models/Qwen3.5-122B-A10B-mxfp4 \
-  --host 127.0.0.1 --port 9130 --log_level WARN \
+  --host 127.0.0.1 --port 9130 --log_level WARNING \
   --temp 0.5 --top_p 0.95 --top_k 20 --max_tokens 32000 \
   --chat-template-args '{"thinking": true}'
 ```

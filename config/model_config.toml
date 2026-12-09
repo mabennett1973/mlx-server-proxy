@@ -41,7 +41,7 @@
         model_server = "LM"
 
         # PATH TO MODEL IN MODELS FOLDER
-        rel_path = "mlx-community/Qwen3-Coder-Next-6Bit"
+        rel_path = "Qwen3-Coder-Next-6Bit"
 
         # IS MODEL TO BE USED
         active = true
@@ -69,10 +69,10 @@
     ["mlx-community/Qwen3.8-27B-8bit".system_config]
 
         # SERVER FOR MODEL (VLM OR LM)
-        model_server = "VLM"
+        model_server = "LM"
 
         # PATH TO MODEL IN MODELS FOLDER
-        rel_path = "mlx-community/Qwen3.8-27B-8bit"
+        rel_path = "Qwen3.8-27B-8bit"
 
         # IS MODEL TO BE USED
         active = true
@@ -83,7 +83,7 @@
         ]
 
         # PARAMS TO INJECT INTO EVERY COMPLETION REQUEST
-        request_inject = {thinking = true, reasoning_effort = "medium", preserve_thinking = false}
+        request_inject = {}
 
 
     # CONFIG MODEL PARAMS (MODEL SPECIFIC)
@@ -93,7 +93,7 @@
         top_p = 0.95
         top_k = 20
         max_tokens = 32000
-        # chat_template_args = {thinking = true, reasoning_effort = "medium", preserve_thinking = false}
+        chat_template_args = {thinking = true, reasoning_effort = "medium", preserve_thinking = false}
 
 # -----------------------------------
 
@@ -107,10 +107,10 @@
         model_server = "VLM"
 
         # PATH TO MODEL IN MODELS FOLDER
-        rel_path = "mlx-community/Qwen4-35B-A3B-8bit"
+        rel_path = "Qwen4-35B-A3B-8bit"
 
         # IS MODEL TO BE USED
-        active = false
+        active = true
 
         # KEYS THAT GIVE ACCESS TO THIS MODEL (OPTIONAL)
         access_keys = [
@@ -118,13 +118,10 @@
         ]
 
         # PARAMS TO INJECT INTO EVERY COMPLETION REQUEST
-        request_inject = {reasoning_effort = "high", preserve_thinking = false}
+        request_inject = {reasoning_effort = "high", preserve_thinking = false, temp = 0.3, top_p = 0.95, top_k = 20, max_tokens = 32000}
 
     # CONFIG MODEL PARAMS (MODEL SPECIFIC)
     ["mlx-community/Qwen4-35B-A3B-8bit".model_config]
-        temp = 0.3
-        top_p = 0.95
-        top_k = 20
-        max_tokens = 32000
+
 
 # -----------------------------------
