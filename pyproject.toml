@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "TODO: Add project description"
 readme = "README.md"
 requires-python = ">=3.13"
-license = "MIT"
+license = "GNU Lesser General Public License"
 
 authors = [
     { name = "Mark Bennett", email = "mark@bennettuk.com" }

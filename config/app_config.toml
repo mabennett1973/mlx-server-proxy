@@ -23,3 +23,8 @@
     proxy_pid_file = "proxy_srvr.pid"
     proxy_log_file = "proxy_logfile.log"
     proxy_log_level = "WARNING"
+
+    [proxy_server_config.hypercorn_config]
+        graceful_timeout = 120
+        shutdown_timeout = 30
+        keep_alive_timeout = 5

@@ -88,6 +88,11 @@ def populate_app_config(app_conf_data: dict):
             )
         )
 
+    hypercorn_config = app_conf_data.get('proxy_server_config', {}).get('hypercorn_config', {})
+    print(hypercorn_config)
+    if hypercorn_config and isinstance(hypercorn_config, dict):
+        CommonAppData.proxy_server_config['hypercorn_config'] = hypercorn_config
+    
     for params in MLX_SERV_CONFIG_REQ:
         CommonAppData.mlx_server_config[params['param_name']] = params['param_type'](
             app_conf_data.get(

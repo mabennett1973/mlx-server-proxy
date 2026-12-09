@@ -9,6 +9,12 @@ from mab73_mlx_server_proxy.classes.common_app_data import CommonAppData
 from mab73_mlx_server_proxy.functions.mlx_mgr import mlx_server_listening
 from mab73_mlx_server_proxy.functions.utils import deep_merge
 
+import asyncio
+import signal
+
+from hypercorn.asyncio import serve
+from hypercorn.config import Config
+
 
 def parse_args():
     parser = argparse.ArgumentParser()
@@ -71,6 +77,54 @@ def filter_headers(headers, decoded_body=False):
         for key, value in headers.items()
         if key.lower() not in excluded
     }
+
+
+
+
+
+def run_proxy_server(app):
+
+    config = Config()
+
+    # Configure the listening address
+    config.bind = [
+        f"{CommonAppData.proxy_server_config['proxy_host']}:"
+        f"{CommonAppData.proxy_server_config['proxy_port']}"
+    ]
+
+    config.accesslog = None
+    config.errorlog = "-"
+    config.loglevel = CommonAppData.proxy_server_config['proxy_log_level']
+    config.graceful_timeout = 120
+    config.shutdown_timeout = 30
+    config.keep_alive_timeout = 5
+
+    hypercorn_config = CommonAppData.proxy_server_config.get('hypercorn_config', {})
+
+    if hypercorn_config and isinstance(hypercorn_config, dict):
+        config.from_mapping(hypercorn_config)
+
+    config.use_reloader = False
+    config.workers = 1
+
+    async def run():
+        shutdown_event = asyncio.Event()
+        loop = asyncio.get_running_loop()
+
+        # SIGTERM initiates graceful Hypercorn shutdown
+        loop.add_signal_handler(
+            signal.SIGTERM,
+            shutdown_event.set
+        )
+
+        await serve(
+            app,
+            config,
+            shutdown_trigger=shutdown_event.wait
+        )
+
+    asyncio.run(run())
+
 
 
 @app.route("/health", methods=["GET"])
@@ -466,7 +520,7 @@ if __name__ == "__main__":
     try:
         CommonAppData.from_json(args.common_app_data)
     except Exception as err:
-        raise SystemExit(f"Error: {err}")
+        raise SystemExit(f"Error: {err}") from err
 
     app.logger.setLevel(CommonAppData.proxy_server_config['proxy_log_level'].upper())
 
@@ -474,14 +528,16 @@ if __name__ == "__main__":
     port = int(CommonAppData.proxy_server_config['proxy_port'])
 
     print(
-        f"Starting Quart proxy server with model "
+        f"Starting Quart / Hypercorn proxy server with model "
         f"{CommonAppData.model_name_res} on port {port} "
         f"with host {host}.",
         flush=True,
     )
 
-    app.run(
-        host=host,
-        port=port,
-        use_reloader=False,
-    )
+    run_proxy_server(app)
+
+    # app.run(
+    #     host=host,
+    #     port=port,
+    #     use_reloader=False,
+    # )
