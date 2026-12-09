@@ -128,7 +128,7 @@ def mlx_inference_health_check(port=None):
         "max_tokens": CommonAppData.general_config['health_check_max_tokens']
     }
 
-    inference_test_key = CommonAppData.general_config.get('inference_test_key', "INF_TEST_KDNPRKDNCHGKEPFWD_INF_TEST")
+    inference_test_key = CommonAppData.general_config.get('inference_test_key', "")
 
     request = urllib.request.Request(
         chat_url,
@@ -154,6 +154,8 @@ def mlx_inference_health_check(port=None):
                 body = json.loads(
                     response.read().decode("utf-8")
                 )
+
+            break
 
         except urllib.error.HTTPError as err:
             if err.code == 503 and time.monotonic() - start_time < CommonAppData.general_config['ready_timeout'] and safety_count < 20:

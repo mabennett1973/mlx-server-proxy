@@ -2,3 +2,4 @@ mlx-lm
 mlx-vlm
 httpx
 quart
+hypercorn

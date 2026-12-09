@@ -20,14 +20,13 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
     "Operating System :: MacOS :: MacOS X"
-",
 ]
 
 dependencies = [
     "mlx-vlm",
     "mlx-lm",
     "httpx",
-    "quart"
+    "quart",
     "hypercorn"
 ]
 

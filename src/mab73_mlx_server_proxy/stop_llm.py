@@ -28,7 +28,7 @@ def shutdown_proxy_server():
             choice = input(f"Do you wish to attempt a force shutdown for the service on port {CommonAppData.proxy_server_config['proxy_port']} (Y/N): ")
 
             if choice.lower() not in ['y', 'yes']:
-                raise Exception("Failed to shutdown service on port {CommonAppData.proxy_server_config['proxy_port']}.")
+                raise Exception(f"Failed to shutdown service on port {CommonAppData.proxy_server_config['proxy_port']}.")
 
             proxy_port_pid = proxy_mgr.get_pid_on_proxy_port()
             if proxy_port_pid:

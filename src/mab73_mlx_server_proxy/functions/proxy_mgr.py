@@ -68,15 +68,15 @@ def proxy_server_listening(port=None):
             if response.status != 200:
                 return False
 
-        try:
-            body = json.loads(
-                response.read().decode("utf-8")
-            )
+            try:
+                body = json.loads(
+                    response.read().decode("utf-8")
+                )
 
-            print(f'ℹ Proxy server health check response:\n{body}')
+                print(f'ℹ Proxy server health check response:\n{body}')
 
-        except Exception:
-            pass
+            except Exception:
+                pass
 
         return True
 

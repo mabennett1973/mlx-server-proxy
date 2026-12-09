@@ -15,8 +15,7 @@ GEN_CONFIG_REQ = [
     {'param_name': 'health_check_timeout', 'param_type': int, 'default': 120},
     {'param_name': 'health_check_max_tokens', 'param_type': int, 'default': 256},
     {'param_name': 'models_path', 'param_type': str, 'default': '~/llm-models'},
-    {'param_name': 'active_model_name', 'param_type': str, 'default': 'mlx.server.local.active'},
-    {'param_name': 'inference_test_key', 'param_type': str, 'default': 'INF_TEST_KDNPRKDNCHGKEPFWD_INF_TEST'}
+    {'param_name': 'active_model_name', 'param_type': str, 'default': 'mlx.server.local.active'}
 ]
 
 PROXY_SERV_CONFIG_REQ = [
@@ -123,7 +122,7 @@ def populate_models_config(models_conf_data: dict):
                 raise Exception(f'Model {model_name} does not contain {req_key} in system configuration (system_config).')
 
         if system_config['model_server'] not in ['VLM', 'LM']:
-            raise Exception(f'Model {model_name} has invalid model server: {system_config['model_server']}.')
+            raise Exception(f"Model {model_name} has invalid model server: {system_config['model_server']}.")
 
         if not isinstance(model_config, dict):
             raise Exception(f'Model {model_name} has invalid model config (model_config), should be type dict.')

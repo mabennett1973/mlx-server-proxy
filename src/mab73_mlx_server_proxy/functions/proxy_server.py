@@ -406,9 +406,11 @@ async def proxy(path):
 
         valid_keys = model_auth_keys + [inference_test_key]
 
+        auth_token_bytes = auth_token.encode("utf-8")
+
         if not any(
             isinstance(key, str)
-            and secrets.compare_digest(auth_token, key)
+            and secrets.compare_digest(auth_token_bytes, key.encode('utf-8'))
             for key in valid_keys
         ):
             return error_response(
