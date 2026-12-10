@@ -7,7 +7,7 @@
 ## Prerequisites
 
 - For Apple silicon only.
-- Python 3.11 or later is required.
+- Python 3.13 or later is required.
 - Git must be installed.
 
 ## Download the application from GitHub
@@ -21,7 +21,7 @@
 - Run the following command to clone the application into your home directory.
 
     ```bash
-    git clone https://github.com/mabennett1973/mlx-lm-server-proxy.git
+    git clone https://github.com/mabennett1973/mlx-server-proxy.git
     ```
 
 ## Create a virtual environment and install dependencies
@@ -31,7 +31,7 @@
 - Navigate to the application directory and create a virtual environment:
 
     ```bash
-    cd ~/mlx-lm-server-proxy
+    cd ~/mlx-server-proxy
     python3 -m venv .venv
     ```
 
@@ -54,13 +54,13 @@
 
     ```bash
     # Make the command files executable
-    chmod +x ~/mlx-lm-server-proxy/*.command
+    chmod +x ~/mlx-server-proxy/*.command
 
     # Copy the command files to the Desktop
-    cp ~/mlx-lm-server-proxy/*.command ~/Desktop
+    cp ~/mlx-server-proxy/*.command ~/Desktop
     ```
 
 ## Next Steps
 
-- Before running the application, you must download and setup your modals.
+- Before running the application, you must download and setup your models.
 - Refer to install_models.md.
