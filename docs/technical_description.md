@@ -1,8 +1,10 @@
-# MLX-LM-Server-Proxy — Technical Description
+# MLX-Server-Proxy — Technical Description
 
 ## 1. Overview
 
-`mab73-mlx-server-proxy` is a process supervisor and API gateway for running local large language model (LLM) and vision-language model (VLM) inference on Apple Silicon macOS using Apple's [MLX](https://github.com/ml-explore/mlx) framework. It manages two cooperating server processes and presents a single, stable, OpenAI-compatible HTTP API to client applications.
+`mlx-server-proxy` is a process supervisor and API gateway for running local large language model (LLM) and vision-language model (VLM) inference on Apple Silicon macOS using Apple's [MLX](https://github.com/ml-explore/mlx) framework. It manages two cooperating server processes and presents a single, stable, OpenAI-compatible HTTP API to client applications.
+
+> *Naming:* `mlx-server-proxy` on GitHub; published on PyPI as `mab73-mlx-server-proxy` and imported as `mab73_mlx_server_proxy` (the `mab73` prefix namespaces the distribution and import path — see §11.2).
 
 The two managed processes are:
 

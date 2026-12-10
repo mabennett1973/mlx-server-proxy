@@ -2,7 +2,9 @@
 
 An OpenAI-compatible HTTP proxy for running local MLX language and vision-language models on Apple Silicon Macs.
 
-`mab73-mlx-server-proxy` sits between your AI tools and locally-hosted [MLX](https://github.com/ml-explore/mlx) inference servers (`mlx-lm` and `mlx-vlm`). It exposes your models on the network through a single, stable, OpenAI-compatible API — while keeping the inference server itself bound to loopback only. Point any OpenAI-compatible client (SDKs, chat UIs, agents, `curl`) at the proxy and it just works.
+`mlx-server-proxy` sits between your AI tools and locally-hosted [MLX](https://github.com/ml-explore/mlx) inference servers (`mlx-lm` and `mlx-vlm`). It exposes your models on the network through a single, stable, OpenAI-compatible API — while keeping the inference server itself bound to loopback only. Point any OpenAI-compatible client (SDKs, chat UIs, agents, `curl`) at the proxy and it just works.
+
+> **A note on names:** the project is `mlx-server-proxy` on GitHub. Because PyPI package names must be unique, it is published as `mab73-mlx-server-proxy` and imported as `mab73_mlx_server_proxy`. The `mab73` prefix appears only in installation commands and import statements.
 
 [![License: LGPL-3.0-or-later](https://img.shields.io/badge/license-LGPL--3.0--or--later-blue.svg)](LICENSE)
 ![Python: 3.13+](https://img.shields.io/badge/python-3.13%2B-blue.svg)
@@ -178,7 +180,7 @@ Before reporting a problem, please check [§13 Known issues and caveats](docs/te
 
 Thank you for your interest in this project!
 
-`mab73-mlx-server-proxy` is a personal project maintained in spare time by a single developer. At the moment I simply don't have the capacity to review, test, and merge external contributions, so **pull requests are not being accepted at this time**. I appreciate your understanding, and I hope to be able to change that in the future — this section will be updated if I do.
+`mlx-server-proxy` is a personal project maintained in spare time by a single developer. At the moment I simply don't have the capacity to review, test, and merge external contributions, so **pull requests are not being accepted at this time**. I appreciate your understanding, and I hope to be able to change that in the future — this section will be updated if I do.
 
 What I *do* welcome:
 
