@@ -37,7 +37,7 @@ flowchart TB
     end
 
     subgraph PROXY["Proxy server process — Quart + Hypercorn (async)"]
-        P["listens 0.0.0.0:9121<br/>/health · /v1/models · catch-all /v1/*<br/>model-name rewrite · request_inject merge<br/>bearer-token auth · streaming passthrough"]
+        P["listens 0.0.0.0:9121<br/>/health · /v1/models · catch-all (any path)<br/>model-name rewrite · request_inject merge<br/>bearer-token auth · streaming passthrough"]
     end
 
     subgraph MLX["MLX inference server process — mlx_lm.server or mlx_vlm.server"]
@@ -73,7 +73,7 @@ Plain-text equivalent:
 │                                                                 │
 │  /health      → probes internal server, reports healthy/503     │
 │  /v1/models   → rewrites model id to active_model_name          │
-│  /v1/*        → catch-all forwarder:                            │
+│  any path     → catch-all forwarder:                            │
 │                 model-name rewrite/validation, request_inject   │
 │                 merge, bearer-token auth, streaming passthrough │
 └───────────────────┬─────────────────────────────────────────────┘
@@ -798,7 +798,7 @@ model_params['model_config']['log_level'] = CommonAppData.mlx_server_config['mlx
 
 ##### Option 1: Accept Current Behavior
 
-Log files are cleared on every reboot, preventing unbounded growth.
+Log files are truncated on every start, preventing unbounded growth.
 
 ##### Option 2: Wrapper Module
 
@@ -878,6 +878,6 @@ def should_log(line):
 
 - `mlx-vlm` repository: [Neywa-Labs/mlx-vlm](https://github.com/Neywa-Labs/mlx-vlm)
 - `mlx-lm` repository: [ml-explore/mlx-lm](https://github.com/ml-explore/mlx-lm)
-- `mlx-lm` pinned commit: `86e9b35` (tool/reasoning parsing bug fix)
+- `mlx-lm` referenced commit: `86e9b35` (tool/reasoning parsing bug fix)
 
 

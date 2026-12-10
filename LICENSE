@@ -1,9 +1,9 @@
 Copyright 2026 - Mark Bennett (mark@bennettuk.com)
 
-This license covers all files and folders forming part of mab73-mlx-server-proxy.
+This license covers all files and folders forming part of mlx-server-proxy (mab73-mlx-server-proxy).
 
-mab73-mlx-server-proxy is free software: you can redistribute it and/or modify it under the terms of the GNU Lesser General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+mlx-server-proxy is free software: you can redistribute it and/or modify it under the terms of the GNU Lesser General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 
-mab73-mlx-server-proxy is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+mlx-server-proxy is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
 
-You should have received a copy of the GNU Lesser General Public License along with mab73-mlx-server-proxy. If not, see <https://www.gnu.org/licenses/>. 
+You should have received a copy of the GNU Lesser General Public License along with mlx-server-proxy. If not, see <https://www.gnu.org/licenses/>. 

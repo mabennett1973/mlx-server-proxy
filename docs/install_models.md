@@ -1,4 +1,4 @@
-# MLX-LM-SERVER-PROXY Model Installation
+# MLX-Server-Proxy Model Installation
 
 ## Introduction
 
@@ -9,6 +9,7 @@
 
 - Installation of the application has been completed.
 - The Python virtual environment is active.
+- The Hugging Face CLI (`hf`) is installed (`pip install -U huggingface_hub`).
 - An internet connection is available for downloading models.
 
 ## Create directory
@@ -82,13 +83,13 @@
 - For each model to be added, create a toml block that uses the model tag (such as that on Hugging Face) as the key.
 - If the model name includes symbols, then it must be enclosed in double quotations.
 - The `system_config` block contains settings for establishing the server for that model.
-    - `model_server`: Specifies whether to use the mlx-lm.server or mlx-vlm.server. Determine this from the Hugging Face model card for the model use are using.
+    - `model_server`: Specifies whether to use the mlx-lm.server or mlx-vlm.server. Determine this from the Hugging Face model card for the model you are using.
     - `rel_path`: This directs the proxy server to the correct model in the downloaded models folder. It must match the folder name. You are recommended to use a name that relates to the model card.
     - `active`: Is this model active and displayed as an option for start up or not. Use this to select which models are available to startup.
     - `access_keys`: This enables a degree of control over access to the model. If the list is empty or not provided, then access control is disabled.
     - `request_inject`: If you require every chat request to contain specific fields that are not supported by mlx-lm or mlx-vlm as server settings, then key and value pairs in this field will be injected by the proxy as a default.
 - The `model_config` block enables arguments to be provided to either the mlx-lm or mlx-vlm start up. For example, providing top_p = 0.5 will convert into a --top-p 0.5 argument being provided to the server start command.
-    - Key values inserted in here are specific to the server and model being used. Check the model documentaion.
+    - Key values inserted in here are specific to the server and model being used. Check the model documentation.
     - Key values not supported by the server will cause a start up failure, recorded in the mlx log file.
 
 ## Next steps

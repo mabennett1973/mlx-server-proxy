@@ -1,8 +1,8 @@
-# MLX-LM-SERVER-PROXY Installation Instructions
+# MLX-Server-Proxy Installation Instructions
 
 ## Introduction
 
-- This process will install the application into mlx-lm-server-proxy of your home directory.
+- This process will install the application into the mlx-server-proxy folder of your home directory.
 
 ## Prerequisites
 
@@ -50,7 +50,7 @@
 
 ## Create desktop shortcuts
 
-- If you would like desktop shortcuts for easier starting and stopping the server.
+- If you would like desktop shortcuts for easier starting and stopping of the servers, use the following:
 
     ```bash
     # Make the command files executable
@@ -63,4 +63,4 @@
 ## Next Steps
 
 - Before running the application, you must download and setup your models.
-- Refer to install_models.md.
+- Refer to [install_models.md](install_models.md).

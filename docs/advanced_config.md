@@ -1,4 +1,4 @@
-# MLX-LM-SERVER-PROXY Advanced configuration.
+# MLX-Server-Proxy Advanced Configuration
 
 ## Introduction
 
@@ -94,7 +94,7 @@ Model-specific settings are configured in `model_config.toml`. Each model has it
 
 ## Environment variables
 
-The application can be configured using environment variables. To change this, set environment variables before calling the startup.
+The application can be configured using environment variables. To override the configuration file locations, set the environment variables before starting the application.
 
 - `MLX_PROXY_APP_CONFIG_FILE`: Path to the application configuration file (default: `config/app_config.toml`)
 
