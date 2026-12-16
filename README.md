@@ -201,4 +201,4 @@ See [LICENSE](LICENSE) for the full notice.
 
 ## Project status
 
-Current version: **1.0.0**. The project is functional and stable, but development happens in spare time, so expect slow but steady progress.
+Current version: **1.0.1**. The project is functional and stable, but development happens in spare time, so expect slow but steady progress.

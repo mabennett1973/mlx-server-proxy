@@ -345,9 +345,6 @@ async def proxy(path):
             app.logger.info(f'Model name rewrite from {request_model} to {CommonAppData.model_name_res}.')
             request_json["model"] = CommonAppData.model_name_res
 
-            # Re-serialise the modified request body.
-            raw_data = json.dumps(request_json).encode("utf-8")
-
         elif request_model and request_model != CommonAppData.model_name_res:
             return error_response(
                 f"The model '{request_model}' is not currently loaded. "
@@ -357,6 +354,9 @@ async def proxy(path):
                 400,
                 "model",
             )
+
+        # Re-serialise the modified request body.
+        raw_data = json.dumps(request_json).encode("utf-8")
 
     # Forward appropriate incoming headers.
     headers = {
